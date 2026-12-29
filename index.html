@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="กระเป๋าเงิน" />
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d0f12" media="(prefers-color-scheme: dark)" />
+  <title>กระเป๋าเงินบ้านเรา — รายรับ รายจ่าย & เงินที่ใช้ได้</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --content: #f0f2f5;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --primary-fg: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --link: #0f766e;
+      --c1: #0f766e;
+      --c2: #2563eb;
+      --c3: #d97706;
+      --c4: #dc2626;
+      --c5: #64748b;
+      --c6: #0891b2;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d0f12;
+        --card: #16191f;
+        --content: #1f242d;
+        --border: #2a303c;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --primary: #14b8a6;
+        --primary-fg: #042f2e;
+        --success: #34d399;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --link: #2dd4bf;
+        --c1: #14b8a6;
+        --c2: #60a5fa;
+        --c3: #fbbf24;
+        --c4: #f87171;
+        --c5: #94a3b8;
+        --c6: #22d3ee;
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Noto Sans Thai", "Thonburi", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 16px calc(36px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: 0 -16px;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--primary); color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand h1 { font-size: 16px; margin: 0; font-weight: 650; }
+    .brand p { font-size: 12px; margin: 0; color: var(--muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .chip-btn, input[type="month"] {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    main { padding-top: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .hero-top { display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 560px) {
+      .hero-top { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+    }
+    .label { font-size: 12px; color: var(--muted); }
+    .hero-amount {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+    .hero-formula { font-size: 12px; color: var(--muted); margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+
+    .daily-box {
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      min-width: 170px;
+    }
+    .daily-val { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+    .bar-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+    .bar-track { width: 100%; height: 8px; background: var(--content); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (min-width: 560px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi {
+      background: var(--content);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .kpi-val { font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 3px; }
+    .kpi-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px dashed var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 0 0;
+      margin-top: 2px;
+      outline: none;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-head h2 { font-size: 15px; margin: 0; font-weight: 650; }
+
+    .seg {
+      display: inline-flex;
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; color: var(--muted); }
+    .input, select {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--text);
+      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      font-family: inherit;
+      outline: none;
+    }
+    .input:focus, select:focus { border-color: var(--primary); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 520px) {
+      .form-grid.row2 { grid-template-columns: 1.4fr 1fr; }
+      .form-grid.row3 { grid-template-columns: 1.2fr 1fr auto; align-items: end; }
+    }
+
+    .quick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0; }
+    .quick-amt {
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      height: 44px;
+      padding: 0 20px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-link {
+      border: none;
+      background: transparent;
+      color: var(--link);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .list { display: flex; flex-direction: column; }
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-item input[type="checkbox"] {
+      width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0;
+    }
+    .item-main { flex: 1; min-width: 0; }
+    .item-title { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .item-sub { font-size: 12px; color: var(--muted); }
+    .item-amt { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .done { text-decoration: line-through; color: var(--muted); }
+    .del-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 13px; padding: 6px 8px; border-radius: 8px; cursor: pointer;
+    }
+
+    .res-add { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .res-add .input { height: 40px; font-size: 15px; }
+    .res-add .chip-btn { height: 40px; font-weight: 600; }
+
+    .chart-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    @media (min-width: 520px) { .chart-wrap { flex-direction: row; align-items: center; gap: 24px; } }
+    .donut-box { position: relative; width: 156px; height: 156px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .donut-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; pointer-events: none;
+    }
+    .legend { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+    .legend-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+    .dot { width: 10px; height: 10px; border-radius: 99px; flex-shrink: 0; }
+
+    .filter-row { display: flex; align-items: center; gap: 6px; }
+    .filter-row .input, .filter-row select { height: 36px; font-size: 14px; }
+    .filter-row .input { width: 120px; }
+    .filter-row select { width: auto; }
+
+    .empty { text-align: center; padding: 20px 0; font-size: 13px; color: var(--muted); }
+    .text-success { color: var(--success); }
+    .text-warning { color: var(--warning); }
+    .text-error { color: var(--error); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+          </svg>
+        </div>
+        <div>
+          <h1>กระเป๋าเงินบ้านเรา</h1>
+          <p>ออฟไลน์ 100% · บันทึกในเครื่อง</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <input id="month-picker" type="month" aria-label="เลือกเดือน" />
+        <button id="btn-export" type="button" class="chip-btn">สำรอง</button>
+        <label class="chip-btn">
+          นำเข้า
+          <input id="input-import" type="file" accept="application/json" style="display:none" />
+        </label>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero Summary -->
+      <section class="card">
+        <div class="hero-top">
+          <div>
+            <div class="label">เงินที่ใช้ได้จริงตอนนี้</div>
+            <div id="hero-available" class="hero-amount">฿0.00</div>
+            <p id="hero-formula" class="hero-formula">สุทธิ ฿0 − กันไว้/บิล ฿0</p>
+          </div>
+          <div class="daily-box">
+            <div class="label">ใช้ได้เฉลี่ยต่อวัน</div>
+            <div id="hero-daily" class="daily-val">฿0</div>
+            <div id="hero-days-left" class="label">เหลือ - วัน</div>
+          </div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar-head">
+            <span>รายจ่ายเทียบรายรับเดือนนี้</span>
+            <span id="ratio-pct">0%</span>
+          </div>
+          <div class="bar-track">
+            <div id="ratio-bar" class="bar-fill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <label for="opening-balance" class="label">เงินตั้งต้นยกมา (฿)</label>
+            <input id="opening-balance" type="number" inputmode="decimal" step="100" class="kpi-input" />
+          </div>
+          <div class="kpi">
+            <div class="label">รายรับเดือนนี้</div>
+            <div id="kpi-income" class="kpi-val text-success">฿0</div>
+          </div>
+          <div class="kpi">
+            <div class="label">รายจ่ายเดือนนี้</div>
+            <div id="kpi-expense" class="kpi-val">฿0</div>
+          </div>
+          <div class="kpi">
+            <div class="label">กันไว้/บิลรอจ่าย</div>
+            <div id="kpi-reserved" class="kpi-val text-warning">฿0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Add -->
+      <section class="card">
+        <div class="card-head">
+          <h2>บันทึกรายการ</h2>
+          <div class="seg">
+            <button type="button" id="btn-type-expense" class="active">รายจ่าย</button>
+            <button type="button" id="btn-type-income">รายรับ</button>
+          </div>
+        </div>
+        <form id="form-tx" style="display:flex;flex-direction:column;gap:10px">
+          <div class="form-grid row2">
+            <div class="field">
+              <label for="tx-title">รายการ</label>
+              <input id="tx-title" type="text" required placeholder="เช่น ข้าวกลางวัน, ค่าน้ำ, เงินเดือน" class="input" />
+            </div>
+            <div class="field">
+              <label for="tx-amount">จำนวนเงิน (฿)</label>
+              <input id="tx-amount" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="0.00" class="input" />
+            </div>
+          </div>
+          <div class="quick-row">
+            <span class="label" style="margin-right:2px">เพิ่มไว:</span>
+            <button type="button" class="quick-amt" data-amt="50">+50</button>
+            <button type="button" class="quick-amt" data-amt="100">+100</button>
+            <button type="button" class="quick-amt" data-amt="300">+300</button>
+            <button type="button" class="quick-amt" data-amt="500">+500</button>
+            <button type="button" class="quick-amt" data-amt="1000">+1,000</button>
+          </div>
+          <div class="form-grid row3">
+            <div class="field">
+              <label for="tx-cat">หมวดหมู่</label>
+              <select id="tx-cat"></select>
+            </div>
+            <div class="field">
+              <label for="tx-date">วันที่</label>
+              <input id="tx-date" type="date" required class="input" />
+            </div>
+            <button type="submit" class="btn-primary">บันทึก</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Reserved / Bills -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>เงินกันไว้ & บิลรอจ่าย</h2>
+            <div class="label">หักออกจากเงินที่ใช้ได้จริงอัตโนมัติ</div>
+          </div>
+          <button id="btn-reset-reserved" type="button" class="btn-link">รีเซ็ตบิล</button>
+        </div>
+        <div id="reserved-list" class="list"></div>
+        <form id="form-reserved" class="res-add">
+          <input id="res-name" type="text" required placeholder="เช่น ค่าเน็ต, เงินออม" class="input" />
+          <input id="res-amount" type="number" inputmode="decimal" min="1" step="1" required placeholder="บาท" class="input" />
+          <button type="submit" class="chip-btn">+ เพิ่ม</button>
+        </form>
+      </section>
+
+      <!-- Chart -->
+      <section class="card">
+        <div class="card-head">
+          <h2>สัดส่วนรายจ่ายเดือนนี้</h2>
+        </div>
+        <div class="chart-wrap">
+          <div id="chart-donut" class="donut-box"></div>
+          <div id="chart-legend" class="legend"></div>
+        </div>
+      </section>
+
+      <!-- History -->
+      <section class="card">
+        <div class="card-head" style="flex-wrap:wrap">
+          <h2>รายการเคลื่อนไหว</h2>
+          <div class="filter-row">
+            <input id="tx-search" type="search" placeholder="ค้นหา..." class="input" />
+            <select id="tx-filter">
+              <option value="all">ทั้งหมด</option>
+              <option value="expense">รายจ่าย</option>
+              <option value="income">รายรับ</option>
+            </select>
+          </div>
+        </div>
+        <div id="tx-list" class="list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'baanrao_money_iphone_v1';
+      const COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
+      const EXPENSE_CATS = ['อาหาร & เครื่องดื่ม', 'ของใช้ในบ้าน', 'ค่าน้ำ/ไฟ/เน็ต', 'เดินทาง', 'ช้อปปิ้ง', 'สุขภาพ & อื่น ๆ'];
+      const INCOME_CATS = ['เงินเดือน', 'รายได้เสริม', 'เงินคืน/ดอกเบี้ย', 'อื่น ๆ'];
+
+      const pad = (n) => String(n).padStart(2, '0');
+      const todayISO = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      };
+      const curMonth = () => todayISO().slice(0, 7);
+      const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+      const defaultState = () => {
+        const t = todayISO();
+        return {
+          openingBalance: 5000,
+          transactions: [
+            { id: uid(), type: 'income', title: 'เงินเดือนประจำเดือน', amount: 28000, cat: 'เงินเดือน', date: t },
+            { id: uid(), type: 'expense', title: 'ซื้อของเข้าตู้เย็น', amount: 1250, cat: 'ของใช้ในบ้าน', date: t },
+            { id: uid(), type: 'expense', title: 'ข้าวกะเพรา + กาแฟ', amount: 140, cat: 'อาหาร & เครื่องดื่ม', date: t },
+            { id: uid(), type: 'expense', title: 'เติมน้ำมันรถ', amount: 800, cat: 'เดินทาง', date: t }
+          ],
+          reserved: [
+            { id: uid(), name: 'ค่าไฟฟ้า', amount: 1400, paid: false },
+            { id: uid(), name: 'ค่าอินเทอร์เน็ตบ้าน', amount: 599, paid: false },
+            { id: uid(), name: 'กันไว้เป็นเงินออม', amount: 5000, paid: false }
+          ]
+        };
+      };
+
+      const loadState = () => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+        } catch {
+          return defaultState();
+        }
+      };
+
+      let state = loadState();
+      let txType = 'expense';
+      let selectedMonth = curMonth();
+      let txFilter = 'all';
+      let txSearch = '';
+
+      const save = () => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch { toast('บันทึกไม่สำเร็จ (พื้นที่เต็ม)'); }
+      };
+
+      const esc = (s) => String(s ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      const fmt = (n, dec = 0) =>
+        '฿' + (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+      let toastTimer = null;
+      const toast = (msg) => {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      };
+
+      const daysLeftInMonth = (ym) => {
+        const [y, m] = ym.split('-').map(Number);
+        const last = new Date(y, m, 0).getDate();
+        if (ym === curMonth()) return Math.max(1, last - new Date().getDate() + 1);
+        return last;
+      };
+
+      const renderType = () => {
+        const isExp = txType === 'expense';
+        document.getElementById('btn-type-expense').classList.toggle('active', isExp);
+        document.getElementById('btn-type-income').classList.toggle('active', !isExp);
+        const cats = isExp ? EXPENSE_CATS : INCOME_CATS;
+        document.getElementById('tx-cat').innerHTML = cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      };
+
+      const render = () => {
+        renderType();
+        document.getElementById('month-picker').value = selectedMonth;
+        document.getElementById('opening-balance').value = state.openingBalance;
+
+        const monthTxs = state.transactions.filter((t) => (t.date || '').startsWith(selectedMonth));
+        const mInc = monthTxs.filter((t) => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const mExp = monthTxs.filter((t) => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+        const allInc = state.transactions.filter((t) => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const allExp = state.transactions.filter((t) => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const net = (Number(state.openingBalance) || 0) + allInc - allExp;
+        const reserved = state.reserved.filter((r) => !r.paid).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const avail = net - reserved;
+        const days = daysLeftInMonth(selectedMonth);
+        const daily = avail > 0 ? Math.floor(avail / days) : 0;
+
+        const hero = document.getElementById('hero-available');
+        hero.textContent = (avail < 0 ? '-' : '') + fmt(Math.abs(avail), 2);
+        hero.style.color = avail < 0 ? 'var(--error)' : 'var(--text)';
+        document.getElementById('hero-formula').textContent = `สุทธิ ${fmt(net)} − กันไว้/บิล ${fmt(reserved)}`;
+        document.getElementById('hero-daily').textContent = fmt(daily);
+        document.getElementById('hero-days-left').textContent = selectedMonth === curMonth() ? `เหลือ ${days} วันในเดือนนี้` : `เฉลี่ย ${days} วัน`;
+
+        const pct = mInc > 0 ? Math.round((mExp / mInc) * 100) : (mExp > 0 ? 100 : 0);
+        const bar = document.getElementById('ratio-bar');
+        bar.style.width = `${Math.min(100, pct)}%`;
+        bar.style.background = pct > 90 ? 'var(--error)' : pct >= 70 ? 'var(--warning)' : 'var(--success)';
+        document.getElementById('ratio-pct').textContent = `${pct}%`;
+
+        document.getElementById('kpi-income').textContent = fmt(mInc);
+        document.getElementById('kpi-expense').textContent = fmt(mExp);
+        document.getElementById('kpi-reserved').textContent = fmt(reserved);
+
+        // Reserved
+        const resEl = document.getElementById('reserved-list');
+        resEl.innerHTML = state.reserved.length ? state.reserved.map((r) => `
+          <div class="list-item">
+            <input type="checkbox" class="res-check" data-id="${esc(r.id)}" ${r.paid ? 'checked' : ''} />
+            <div class="item-main">
+              <div class="item-title ${r.paid ? 'done' : ''}">${esc(r.name)}</div>
+            </div>
+            <div class="item-amt ${r.paid ? 'done' : ''}">${fmt(r.amount)}</div>
+            <button type="button" class="del-btn res-del" data-id="${esc(r.id)}" aria-label="ลบ">✕</button>
+          </div>
+        `).join('') : `<div class="empty">ยังไม่มีเงินกันไว้หรือบิลรอจ่าย</div>`;
+
+        // Donut Chart
+        const map = {};
+        monthTxs.filter((t) => t.type === 'expense').forEach((t) => {
+          map[t.cat] = (map[t.cat] || 0) + (Number(t.amount) || 0);
+        });
+        const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+        const donut = document.getElementById('chart-donut');
+        const legend = document.getElementById('chart-legend');
+
+        if (!entries.length || mExp <= 0) {
+          donut.innerHTML = `<div style="width:140px;height:140px;border-radius:99px;border:14px solid var(--content);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted)">ไม่มีรายจ่าย</div>`;
+          legend.innerHTML = `<div class="empty">บันทึกรายจ่ายเพื่อดูสัดส่วน</div>`;
+        } else {
+          const r = 46, circ = 2 * Math.PI * r;
+          let offset = 0;
+          const arcs = entries.map(([, val], i) => {
+            const len = (val / mExp) * circ;
+            const s = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${COLORS[i % COLORS.length]}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" />`;
+            offset += len;
+            return s;
+          }).join('');
+          donut.innerHTML = `
+            <svg viewBox="0 0 120 120" width="156" height="156" style="transform:rotate(-90deg)">${arcs}</svg>
+            <div class="donut-center">
+              <span class="label">รายจ่าย</span>
+              <span style="font-size:15px;font-weight:700;font-variant-numeric:tabular-nums">${fmt(mExp)}</span>
+            </div>
+          `;
+          legend.innerHTML = entries.map(([cat, val], i) => {
+            const p = Math.round((val / mExp) * 100);
+            return `
+              <div class="legend-row">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                  <span class="dot" style="background:${COLORS[i % COLORS.length]}"></span>
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(cat)}</span>
+                </div>
+                <span style="font-variant-numeric:tabular-nums;white-space:nowrap"><strong>${fmt(val)}</strong> <span class="label">${p}%</span></span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Transactions List
+        const q = txSearch.trim().toLowerCase();
+        const filtered = monthTxs
+          .filter((t) => txFilter === 'all' || t.type === txFilter)
+          .filter((t) => !q || (t.title || '').toLowerCase().includes(q) || (t.cat || '').toLowerCase().includes(q))
+          .slice()
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        const txEl = document.getElementById('tx-list');
+        txEl.innerHTML = filtered.length ? filtered.map((t) => `
+          <div class="list-item">
+            <div class="item-main">
+              <div class="item-title">${esc(t.title)}</div>
+              <div class="item-sub">${esc((t.date || '').slice(5))} · ${esc(t.cat)}</div>
+            </div>
+            <div class="item-amt ${t.type === 'income' ? 'text-success' : ''}">
+              ${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}
+            </div>
+            <button type="button" class="del-btn tx-del" data-id="${esc(t.id)}" aria-label="ลบ">ลบ</button>
+          </div>
+        `).join('') : `<div class="empty">ไม่พบรายการในเดือนนี้</div>`;
+      };
+
+      document.getElementById('tx-date').value = todayISO();
+
+      document.getElementById('month-picker').addEventListener('change', (e) => {
+        if (e.target.value) { selectedMonth = e.target.value; render(); }
+      });
+      document.getElementById('opening-balance').addEventListener('change', (e) => {
+        state.openingBalance = Number(e.target.value) || 0;
+        save(); render(); toast('อัปเดตเงินตั้งต้นแล้ว');
+      });
+      document.getElementById('btn-type-expense').addEventListener('click', () => { txType = 'expense'; renderType(); });
+      document.getElementById('btn-type-income').addEventListener('click', () => { txType = 'income'; renderType(); });
+
+      document.querySelectorAll('.quick-amt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('tx-amount');
+          inp.value = (Number(inp.value) || 0) + Number(btn.dataset.amt);
+        });
+      });
+
+      document.getElementById('form-tx').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('tx-title').value.trim();
+        const amount = Number(document.getElementById('tx-amount').value);
+        const date = document.getElementById('tx-date').value || todayISO();
+        if (!title || !amount || amount <= 0) return;
+        state.transactions.unshift({
+          id: uid(), type: txType, title, amount,
+          cat: document.getElementById('tx-cat').value, date
+        });
+        selectedMonth = date.slice(0, 7);
+        document.getElementById('tx-title').value = '';
+        document.getElementById('tx-amount').value = '';
+        save(); render();
+        toast(`บันทึก${txType === 'expense' ? 'รายจ่าย' : 'รายรับ'} ${fmt(amount)} แล้ว`);
+      });
+
+      document.getElementById('form-reserved').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('res-name').value.trim();
+        const amount = Number(document.getElementById('res-amount').value);
+        if (!name || !amount || amount <= 0) return;
+        state.reserved.push({ id: uid(), name, amount, paid: false });
+        document.getElementById('res-name').value = '';
+        document.getElementById('res-amount').value = '';
+        save(); render();
+        toast(`เพิ่ม "${name}" แล้ว`);
+      });
+
+      document.getElementById('reserved-list').addEventListener('change', (e) => {
+        if (!e.target.classList.contains('res-check')) return;
+        const item = state.reserved.find((r) => r.id === e.target.dataset.id);
+        if (!item) return;
+        item.paid = e.target.checked;
+        if (item.paid) {
+          state.transactions.unshift({
+            id: uid(), type: 'expense', title: `จ่าย${item.name}`,
+            amount: item.amount, cat: 'ค่าน้ำ/ไฟ/เน็ต', date: todayISO()
+          });
+          toast(`หักเป็นรายจ่าย ${fmt(item.amount)} แล้ว`);
+        }
+        save(); render();
+      });
+
+      document.getElementById('reserved-list').addEventListener('click', (e) => {
+        const del = e.target.closest('.res-del');
+        if (!del) return;
+        state.reserved = state.reserved.filter((r) => r.id !== del.dataset.id);
+        save(); render();
+      });
+
+      document.getElementById('btn-reset-reserved').addEventListener('click', () => {
+        state.reserved.forEach((r) => { r.paid = false; });
+        save(); render(); toast('รีเซ็ตสถานะบิลแล้ว');
+      });
+
+      document.getElementById('tx-search').addEventListener('input', (e) => { txSearch = e.target.value; render(); });
+      document.getElementById('tx-filter').addEventListener('change', (e) => { txFilter = e.target.value; render(); });
+      document.getElementById('tx-list').addEventListener('click', (e) => {
+        const del = e.target.closest('.tx-del');
+        if (!del) return;
+        state.transactions = state.transactions.filter((t) => t.id !== del.dataset.id);
+        save(); render();
+      });
+
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `money-iphone-backup-${todayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('ดาวน์โหลดไฟล์สำรองแล้ว');
+      });
+
+      document.getElementById('input-import').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            state = { ...defaultState(), ...JSON.parse(reader.result) };
+            save(); render(); toast('นำเข้าข้อมูลสำเร็จ');
+          } catch { toast('ไฟล์สำรองไม่ถูกต้อง'); }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
