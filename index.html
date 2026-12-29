@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="กระเป๋าเงิน" />
   <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0d0f12" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
   <title>กระเป๋าเงินบ้านเรา — รายรับ รายจ่าย & เงินที่ใช้ได้</title>
   <style>
     :root {
@@ -66,10 +69,12 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    .hidden { display: none !important; }
+
     .app {
-      max-width: 760px;
+      max-width: 780px;
       margin: 0 auto;
-      padding: 0 16px calc(36px + env(safe-area-inset-bottom));
+      padding: 0 16px calc(40px + env(safe-area-inset-bottom));
     }
 
     header {
@@ -108,6 +113,8 @@
       font-family: inherit;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      gap: 5px;
       cursor: pointer;
     }
 
@@ -176,6 +183,27 @@
       outline: none;
     }
 
+    /* Wallets Strip */
+    .wallets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .wallet-card {
+      background: var(--content);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+      transition: border-color 0.15s ease;
+    }
+    .wallet-card.active { border-color: var(--primary); background: var(--card); }
+    .wallet-name { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wallet-bal { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 3px; }
+
     .card-head {
       display: flex;
       align-items: center;
@@ -218,7 +246,7 @@
       border: 1px solid var(--border);
       background: var(--content);
       color: var(--text);
-      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      font-size: 16px;
       font-family: inherit;
       outline: none;
     }
@@ -227,7 +255,8 @@
     .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 520px) {
       .form-grid.row2 { grid-template-columns: 1.4fr 1fr; }
-      .form-grid.row3 { grid-template-columns: 1.2fr 1fr auto; align-items: end; }
+      .form-grid.row3 { grid-template-columns: 1fr 1fr; }
+      .form-grid.row4 { grid-template-columns: 1fr auto; align-items: end; }
     }
 
     .quick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0; }
@@ -244,7 +273,7 @@
 
     .btn-primary {
       height: 44px;
-      padding: 0 20px;
+      padding: 0 22px;
       border: none;
       border-radius: 12px;
       background: var(--primary);
@@ -253,6 +282,17 @@
       font-weight: 600;
       cursor: pointer;
       width: 100%;
+    }
+    .btn-danger {
+      height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--error);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--error);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
     .btn-link {
       border: none;
@@ -281,10 +321,12 @@
     .item-sub { font-size: 12px; color: var(--muted); }
     .item-amt { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .done { text-decoration: line-through; color: var(--muted); }
-    .del-btn {
+    .icon-btn {
       border: none; background: transparent; color: var(--muted);
-      font-size: 13px; padding: 6px 8px; border-radius: 8px; cursor: pointer;
+      font-size: 12px; padding: 6px 8px; border-radius: 8px; cursor: pointer;
     }
+    .icon-btn:hover { background: var(--content); color: var(--text); }
+    .icon-btn.del:hover { color: var(--error); }
 
     .res-add { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
     .res-add .input { height: 40px; font-size: 15px; }
@@ -301,7 +343,7 @@
     .legend-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
     .dot { width: 10px; height: 10px; border-radius: 99px; flex-shrink: 0; }
 
-    .filter-row { display: flex; align-items: center; gap: 6px; }
+    .filter-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .filter-row .input, .filter-row select { height: 36px; font-size: 14px; }
     .filter-row .input { width: 120px; }
     .filter-row select { width: auto; }
@@ -310,6 +352,58 @@
     .text-success { color: var(--success); }
     .text-warning { color: var(--warning); }
     .text-error { color: var(--error); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%; max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex; flex-direction: column; gap: 16px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 650; }
+    .modal-section { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    /* PIN Lock Screen */
+    .pin-screen {
+      position: fixed; inset: 0; z-index: 60;
+      background: var(--bg);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 24px;
+      gap: 20px;
+    }
+    .pin-dots { display: flex; gap: 16px; margin: 6px 0; }
+    .pin-dot {
+      width: 16px; height: 16px; border-radius: 99px;
+      border: 2px solid var(--border);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .pin-dot.filled { background: var(--primary); border-color: var(--primary); }
+    .pin-pad {
+      display: grid; grid-template-columns: repeat(3, 72px); gap: 14px;
+    }
+    .pin-key {
+      width: 72px; height: 72px; border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 24px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .pin-key:active { background: var(--content); transform: scale(0.96); }
+    .pin-key.empty { border: none; background: transparent; pointer-events: none; }
+    .pin-msg { font-size: 13px; color: var(--error); min-height: 18px; }
 
     .toast {
       position: fixed;
@@ -325,13 +419,46 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
-      z-index: 50;
+      z-index: 80;
       white-space: nowrap;
     }
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
+  <!-- PIN Lock Screen -->
+  <div id="pin-screen" class="pin-screen hidden" role="dialog" aria-label="กรอกรหัส PIN">
+    <div class="logo" style="width:48px;height:48px;border-radius:14px" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>
+    </div>
+    <div style="text-align:center">
+      <h2 id="pin-title" style="margin:0;font-size:18px">ใส่รหัส PIN 4 หลัก</h2>
+      <p id="pin-subtitle" class="label" style="margin:4px 0 0">เพื่อเข้าใช้งานกระเป๋าเงินบ้านเรา</p>
+    </div>
+    <div class="pin-dots" id="pin-dots">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div id="pin-msg" class="pin-msg"></div>
+    <div class="pin-pad">
+      <button type="button" class="pin-key" data-key="1">1</button>
+      <button type="button" class="pin-key" data-key="2">2</button>
+      <button type="button" class="pin-key" data-key="3">3</button>
+      <button type="button" class="pin-key" data-key="4">4</button>
+      <button type="button" class="pin-key" data-key="5">5</button>
+      <button type="button" class="pin-key" data-key="6">6</button>
+      <button type="button" class="pin-key" data-key="7">7</button>
+      <button type="button" class="pin-key" data-key="8">8</button>
+      <button type="button" class="pin-key" data-key="9">9</button>
+      <button type="button" class="pin-key empty" aria-hidden="true"></button>
+      <button type="button" class="pin-key" data-key="0">0</button>
+      <button type="button" class="pin-key" data-key="del" style="font-size:18px" aria-label="ลบ">⌫</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
   <div class="app">
     <header>
       <div class="brand">
@@ -348,11 +475,8 @@
       </div>
       <div class="header-actions">
         <input id="month-picker" type="month" aria-label="เลือกเดือน" />
-        <button id="btn-export" type="button" class="chip-btn">สำรอง</button>
-        <label class="chip-btn">
-          นำเข้า
-          <input id="input-import" type="file" accept="application/json" style="display:none" />
-        </label>
+        <button id="btn-lock-now" type="button" class="chip-btn hidden" title="ล็อกหน้าจอ" aria-label="ล็อกหน้าจอ">ล็อก</button>
+        <button id="btn-settings" type="button" class="chip-btn" aria-label="ตั้งค่า">ตั้งค่า</button>
       </div>
     </header>
 
@@ -402,6 +526,15 @@
         </div>
       </section>
 
+      <!-- Wallets Summary -->
+      <section class="card">
+        <div class="card-head" style="margin-bottom:10px">
+          <h2>ยอดแยกตามกระเป๋าเงิน</h2>
+          <button id="btn-wallet-all" type="button" class="btn-link">ดูทั้งหมด</button>
+        </div>
+        <div id="wallets-grid" class="wallets-grid"></div>
+      </section>
+
       <!-- Quick Add -->
       <section class="card">
         <div class="card-head">
@@ -435,6 +568,12 @@
               <label for="tx-cat">หมวดหมู่</label>
               <select id="tx-cat"></select>
             </div>
+            <div class="field">
+              <label for="tx-wallet">กระเป๋าเงิน</label>
+              <select id="tx-wallet"></select>
+            </div>
+          </div>
+          <div class="form-grid row4">
             <div class="field">
               <label for="tx-date">วันที่</label>
               <input id="tx-date" type="date" required class="input" />
@@ -475,7 +614,7 @@
       <!-- History -->
       <section class="card">
         <div class="card-head" style="flex-wrap:wrap">
-          <h2>รายการเคลื่อนไหว</h2>
+          <h2 id="tx-list-title">รายการเคลื่อนไหว</h2>
           <div class="filter-row">
             <input id="tx-search" type="search" placeholder="ค้นหา..." class="input" />
             <select id="tx-filter">
@@ -490,6 +629,90 @@
     </main>
   </div>
 
+  <!-- Edit Transaction Modal -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-label="แก้ไขรายการ">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>แก้ไขรายการ</h3>
+        <button id="btn-close-edit" type="button" class="icon-btn" aria-label="ปิด">✕</button>
+      </div>
+      <form id="form-edit" style="display:flex;flex-direction:column;gap:10px">
+        <input type="hidden" id="edit-id" />
+        <div class="seg" style="align-self:flex-start">
+          <button type="button" id="edit-type-expense" class="active">รายจ่าย</button>
+          <button type="button" id="edit-type-income">รายรับ</button>
+        </div>
+        <div class="field">
+          <label for="edit-title">รายการ</label>
+          <input id="edit-title" type="text" required class="input" />
+        </div>
+        <div class="field">
+          <label for="edit-amount">จำนวนเงิน (฿)</label>
+          <input id="edit-amount" type="number" inputmode="decimal" min="0.01" step="0.01" required class="input" />
+        </div>
+        <div class="form-grid row3">
+          <div class="field">
+            <label for="edit-cat">หมวดหมู่</label>
+            <select id="edit-cat"></select>
+          </div>
+          <div class="field">
+            <label for="edit-wallet">กระเป๋าเงิน</label>
+            <select id="edit-wallet"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="edit-date">วันที่</label>
+          <input id="edit-date" type="date" required class="input" />
+        </div>
+        <button type="submit" class="btn-primary">บันทึกการแก้ไข</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-label="ตั้งค่า">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>ตั้งค่า & ข้อมูล</h3>
+        <button id="btn-close-settings" type="button" class="icon-btn" aria-label="ปิด">✕</button>
+      </div>
+
+      <!-- PIN Lock -->
+      <div class="modal-section" style="border-top:none;padding-top:0">
+        <div style="font-size:14px;font-weight:600">ล็อกหน้าจอด้วยรหัส PIN 4 หลัก</div>
+        <p id="pin-status-text" class="label" style="margin:0">ยังไม่ได้ตั้งรหัส PIN</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="new-pin-input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="PIN 4 หลัก" class="input" style="width:140px;height:40px;text-align:center;letter-spacing:4px" />
+          <button id="btn-save-pin" type="button" class="chip-btn" style="height:40px;font-weight:600">ตั้งรหัส PIN</button>
+          <button id="btn-remove-pin" type="button" class="chip-btn hidden" style="height:40px;color:var(--error)">ปิด PIN</button>
+        </div>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="modal-section">
+        <div style="font-size:14px;font-weight:600">สำรอง & กู้คืนข้อมูล</div>
+        <p class="label" style="margin:0">เก็บไฟล์สำรองไว้ใน iCloud Drive หรือแอปไฟล์</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btn-export" type="button" class="chip-btn">ดาวน์โหลดไฟล์สำรอง (.json)</button>
+          <label class="chip-btn">
+            นำเข้าไฟล์สำรอง
+            <input id="input-import" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Start Fresh -->
+      <div class="modal-section">
+        <div style="font-size:14px;font-weight:600">เริ่มต้นใหม่ / ล้างข้อมูล</div>
+        <p class="label" style="margin:0">ลบข้อมูลตัวอย่างหรือข้อมูลทั้งหมดให้เป็น ฿0 เพื่อเริ่มใช้งานจริง</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btn-start-fresh" type="button" class="btn-danger">ล้างข้อมูลทั้งหมด (เริ่ม ฿0)</button>
+          <button id="btn-load-demo" type="button" class="chip-btn" style="height:40px">โหลดข้อมูลตัวอย่าง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -498,6 +721,7 @@
       const COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
       const EXPENSE_CATS = ['อาหาร & เครื่องดื่ม', 'ของใช้ในบ้าน', 'ค่าน้ำ/ไฟ/เน็ต', 'เดินทาง', 'ช้อปปิ้ง', 'สุขภาพ & อื่น ๆ'];
       const INCOME_CATS = ['เงินเดือน', 'รายได้เสริม', 'เงินคืน/ดอกเบี้ย', 'อื่น ๆ'];
+      const WALLETS = ['บัญชีธนาคาร', 'เงินสด', 'บัตรเครดิต'];
 
       const pad = (n) => String(n).padStart(2, '0');
       const todayISO = () => {
@@ -511,11 +735,12 @@
         const t = todayISO();
         return {
           openingBalance: 5000,
+          pin: '',
           transactions: [
-            { id: uid(), type: 'income', title: 'เงินเดือนประจำเดือน', amount: 28000, cat: 'เงินเดือน', date: t },
-            { id: uid(), type: 'expense', title: 'ซื้อของเข้าตู้เย็น', amount: 1250, cat: 'ของใช้ในบ้าน', date: t },
-            { id: uid(), type: 'expense', title: 'ข้าวกะเพรา + กาแฟ', amount: 140, cat: 'อาหาร & เครื่องดื่ม', date: t },
-            { id: uid(), type: 'expense', title: 'เติมน้ำมันรถ', amount: 800, cat: 'เดินทาง', date: t }
+            { id: uid(), type: 'income', title: 'เงินเดือนประจำเดือน', amount: 28000, cat: 'เงินเดือน', wallet: 'บัญชีธนาคาร', date: t },
+            { id: uid(), type: 'expense', title: 'ซื้อของเข้าตู้เย็น', amount: 1250, cat: 'ของใช้ในบ้าน', wallet: 'บัญชีธนาคาร', date: t },
+            { id: uid(), type: 'expense', title: 'ข้าวกะเพรา + กาแฟ', amount: 140, cat: 'อาหาร & เครื่องดื่ม', wallet: 'เงินสด', date: t },
+            { id: uid(), type: 'expense', title: 'เติมน้ำมันรถ', amount: 800, cat: 'เดินทาง', wallet: 'บัตรเครดิต', date: t }
           ],
           reserved: [
             { id: uid(), name: 'ค่าไฟฟ้า', amount: 1400, paid: false },
@@ -525,10 +750,23 @@
         };
       };
 
+      const emptyState = () => ({
+        openingBalance: 0,
+        pin: state.pin || '',
+        transactions: [],
+        reserved: []
+      });
+
       const loadState = () => {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const txs = (parsed.transactions || []).map((t) => ({
+            ...t,
+            wallet: t.wallet || 'บัญชีธนาคาร'
+          }));
+          return { ...defaultState(), ...parsed, transactions: txs };
         } catch {
           return defaultState();
         }
@@ -536,9 +774,13 @@
 
       let state = loadState();
       let txType = 'expense';
+      let editType = 'expense';
       let selectedMonth = curMonth();
       let txFilter = 'all';
+      let walletFilter = 'ทั้งหมด';
       let txSearch = '';
+      let pinBuffer = '';
+      let unlocked = !state.pin;
 
       const save = () => {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
@@ -568,6 +810,50 @@
         return last;
       };
 
+      // PIN Lock Logic
+      const updatePinUI = () => {
+        const dots = document.querySelectorAll('#pin-dots .pin-dot');
+        dots.forEach((d, i) => d.classList.toggle('filled', i < pinBuffer.length));
+        const hasPin = Boolean(state.pin);
+        document.getElementById('btn-lock-now').classList.toggle('hidden', !hasPin);
+        document.getElementById('btn-remove-pin').classList.toggle('hidden', !hasPin);
+        document.getElementById('pin-status-text').textContent = hasPin ? 'เปิดใช้งานรหัส PIN อยู่' : 'ยังไม่ได้ตั้งรหัส PIN';
+        document.getElementById('pin-screen').classList.toggle('hidden', !hasPin || unlocked);
+      };
+
+      const handlePinKey = (key) => {
+        const msg = document.getElementById('pin-msg');
+        msg.textContent = '';
+        if (key === 'del') {
+          pinBuffer = pinBuffer.slice(0, -1);
+          updatePinUI();
+          return;
+        }
+        if (pinBuffer.length >= 4) return;
+        pinBuffer += key;
+        updatePinUI();
+        if (pinBuffer.length === 4) {
+          if (pinBuffer === state.pin) {
+            unlocked = true;
+            pinBuffer = '';
+            updatePinUI();
+          } else {
+            msg.textContent = 'รหัส PIN ไม่ถูกต้อง ลองใหม่อีกครั้ง';
+            setTimeout(() => { pinBuffer = ''; updatePinUI(); }, 250);
+          }
+        }
+      };
+
+      document.querySelectorAll('.pin-key[data-key]').forEach((btn) => {
+        btn.addEventListener('click', () => handlePinKey(btn.dataset.key));
+      });
+
+      const fillWalletSelects = () => {
+        const html = WALLETS.map((w) => `<option value="${esc(w)}">${esc(w)}</option>`).join('');
+        document.getElementById('tx-wallet').innerHTML = html;
+        document.getElementById('edit-wallet').innerHTML = html;
+      };
+
       const renderType = () => {
         const isExp = txType === 'expense';
         document.getElementById('btn-type-expense').classList.toggle('active', isExp);
@@ -576,7 +862,18 @@
         document.getElementById('tx-cat').innerHTML = cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
       };
 
+      const renderEditType = (keepCat) => {
+        const isExp = editType === 'expense';
+        document.getElementById('edit-type-expense').classList.toggle('active', isExp);
+        document.getElementById('edit-type-income').classList.toggle('active', !isExp);
+        const cats = isExp ? EXPENSE_CATS : INCOME_CATS;
+        const sel = document.getElementById('edit-cat');
+        sel.innerHTML = cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        if (keepCat && cats.includes(keepCat)) sel.value = keepCat;
+      };
+
       const render = () => {
+        updatePinUI();
         renderType();
         document.getElementById('month-picker').value = selectedMonth;
         document.getElementById('opening-balance').value = state.openingBalance;
@@ -610,6 +907,21 @@
         document.getElementById('kpi-expense').textContent = fmt(mExp);
         document.getElementById('kpi-reserved').textContent = fmt(reserved);
 
+        // Wallets Grid (opening balance sits in บัญชีธนาคาร)
+        const walletGrid = document.getElementById('wallets-grid');
+        walletGrid.innerHTML = WALLETS.map((w) => {
+          const wInc = state.transactions.filter((t) => (t.wallet || 'บัญชีธนาคาร') === w && t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+          const wExp = state.transactions.filter((t) => (t.wallet || 'บัญชีธนาคาร') === w && t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+          const bal = (w === 'บัญชีธนาคาร' ? (Number(state.openingBalance) || 0) : 0) + wInc - wExp;
+          const active = walletFilter === w;
+          return `
+            <button type="button" class="wallet-card ${active ? 'active' : ''}" data-wallet="${esc(w)}">
+              <div class="wallet-name">${esc(w)}</div>
+              <div class="wallet-bal ${bal < 0 ? 'text-error' : ''}">${bal < 0 ? '-' : ''}${fmt(Math.abs(bal))}</div>
+            </button>
+          `;
+        }).join('');
+
         // Reserved
         const resEl = document.getElementById('reserved-list');
         resEl.innerHTML = state.reserved.length ? state.reserved.map((r) => `
@@ -619,7 +931,7 @@
               <div class="item-title ${r.paid ? 'done' : ''}">${esc(r.name)}</div>
             </div>
             <div class="item-amt ${r.paid ? 'done' : ''}">${fmt(r.amount)}</div>
-            <button type="button" class="del-btn res-del" data-id="${esc(r.id)}" aria-label="ลบ">✕</button>
+            <button type="button" class="icon-btn del res-del" data-id="${esc(r.id)}" aria-label="ลบ">✕</button>
           </div>
         `).join('') : `<div class="empty">ยังไม่มีเงินกันไว้หรือบิลรอจ่าย</div>`;
 
@@ -666,9 +978,13 @@
         }
 
         // Transactions List
+        document.getElementById('tx-list-title').textContent =
+          walletFilter === 'ทั้งหมด' ? 'รายการเคลื่อนไหว' : `รายการ (${walletFilter})`;
+
         const q = txSearch.trim().toLowerCase();
         const filtered = monthTxs
           .filter((t) => txFilter === 'all' || t.type === txFilter)
+          .filter((t) => walletFilter === 'ทั้งหมด' || (t.wallet || 'บัญชีธนาคาร') === walletFilter)
           .filter((t) => !q || (t.title || '').toLowerCase().includes(q) || (t.cat || '').toLowerCase().includes(q))
           .slice()
           .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -678,17 +994,33 @@
           <div class="list-item">
             <div class="item-main">
               <div class="item-title">${esc(t.title)}</div>
-              <div class="item-sub">${esc((t.date || '').slice(5))} · ${esc(t.cat)}</div>
+              <div class="item-sub">${esc((t.date || '').slice(5))} · ${esc(t.cat)} · ${esc(t.wallet || 'บัญชีธนาคาร')}</div>
             </div>
             <div class="item-amt ${t.type === 'income' ? 'text-success' : ''}">
               ${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}
             </div>
-            <button type="button" class="del-btn tx-del" data-id="${esc(t.id)}" aria-label="ลบ">ลบ</button>
+            <button type="button" class="icon-btn tx-edit" data-id="${esc(t.id)}" aria-label="แก้ไข">แก้</button>
+            <button type="button" class="icon-btn del tx-del" data-id="${esc(t.id)}" aria-label="ลบ">ลบ</button>
           </div>
-        `).join('') : `<div class="empty">ไม่พบรายการในเดือนนี้</div>`;
+        `).join('') : `<div class="empty">ไม่พบรายการที่เลือก</div>`;
       };
 
+      // Init
+      fillWalletSelects();
       document.getElementById('tx-date').value = todayISO();
+
+      // Wallet filtering
+      document.getElementById('wallets-grid').addEventListener('click', (e) => {
+        const card = e.target.closest('.wallet-card');
+        if (!card) return;
+        const w = card.dataset.wallet;
+        walletFilter = walletFilter === w ? 'ทั้งหมด' : w;
+        render();
+      });
+      document.getElementById('btn-wallet-all').addEventListener('click', () => {
+        walletFilter = 'ทั้งหมด';
+        render();
+      });
 
       document.getElementById('month-picker').addEventListener('change', (e) => {
         if (e.target.value) { selectedMonth = e.target.value; render(); }
@@ -715,7 +1047,9 @@
         if (!title || !amount || amount <= 0) return;
         state.transactions.unshift({
           id: uid(), type: txType, title, amount,
-          cat: document.getElementById('tx-cat').value, date
+          cat: document.getElementById('tx-cat').value,
+          wallet: document.getElementById('tx-wallet').value,
+          date
         });
         selectedMonth = date.slice(0, 7);
         document.getElementById('tx-title').value = '';
@@ -724,6 +1058,7 @@
         toast(`บันทึก${txType === 'expense' ? 'รายจ่าย' : 'รายรับ'} ${fmt(amount)} แล้ว`);
       });
 
+      // Reserved
       document.getElementById('form-reserved').addEventListener('submit', (e) => {
         e.preventDefault();
         const name = document.getElementById('res-name').value.trim();
@@ -744,7 +1079,7 @@
         if (item.paid) {
           state.transactions.unshift({
             id: uid(), type: 'expense', title: `จ่าย${item.name}`,
-            amount: item.amount, cat: 'ค่าน้ำ/ไฟ/เน็ต', date: todayISO()
+            amount: item.amount, cat: 'ค่าน้ำ/ไฟ/เน็ต', wallet: 'บัญชีธนาคาร', date: todayISO()
           });
           toast(`หักเป็นรายจ่าย ${fmt(item.amount)} แล้ว`);
         }
@@ -763,13 +1098,84 @@
         save(); render(); toast('รีเซ็ตสถานะบิลแล้ว');
       });
 
+      // Search / Filter / Edit / Delete
       document.getElementById('tx-search').addEventListener('input', (e) => { txSearch = e.target.value; render(); });
       document.getElementById('tx-filter').addEventListener('change', (e) => { txFilter = e.target.value; render(); });
+
+      const editModal = document.getElementById('edit-modal');
       document.getElementById('tx-list').addEventListener('click', (e) => {
         const del = e.target.closest('.tx-del');
-        if (!del) return;
-        state.transactions = state.transactions.filter((t) => t.id !== del.dataset.id);
-        save(); render();
+        if (del) {
+          state.transactions = state.transactions.filter((t) => t.id !== del.dataset.id);
+          save(); render(); toast('ลบรายการแล้ว');
+          return;
+        }
+        const ed = e.target.closest('.tx-edit');
+        if (ed) {
+          const t = state.transactions.find((x) => x.id === ed.dataset.id);
+          if (!t) return;
+          document.getElementById('edit-id').value = t.id;
+          document.getElementById('edit-title').value = t.title;
+          document.getElementById('edit-amount').value = t.amount;
+          document.getElementById('edit-date').value = t.date || todayISO();
+          document.getElementById('edit-wallet').value = t.wallet || 'บัญชีธนาคาร';
+          editType = t.type;
+          renderEditType(t.cat);
+          editModal.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('edit-type-expense').addEventListener('click', () => { editType = 'expense'; renderEditType(); });
+      document.getElementById('edit-type-income').addEventListener('click', () => { editType = 'income'; renderEditType(); });
+      document.getElementById('btn-close-edit').addEventListener('click', () => editModal.classList.add('hidden'));
+      editModal.addEventListener('click', (e) => { if (e.target === editModal) editModal.classList.add('hidden'); });
+
+      document.getElementById('form-edit').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-id').value;
+        const t = state.transactions.find((x) => x.id === id);
+        if (!t) return;
+        t.type = editType;
+        t.title = document.getElementById('edit-title').value.trim();
+        t.amount = Number(document.getElementById('edit-amount').value) || 0;
+        t.cat = document.getElementById('edit-cat').value;
+        t.wallet = document.getElementById('edit-wallet').value;
+        t.date = document.getElementById('edit-date').value || todayISO();
+        editModal.classList.add('hidden');
+        save(); render(); toast('บันทึกการแก้ไขแล้ว');
+      });
+
+      // Settings Modal
+      const settingsModal = document.getElementById('settings-modal');
+      document.getElementById('btn-settings').addEventListener('click', () => {
+        updatePinUI();
+        settingsModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+      settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
+
+      document.getElementById('btn-lock-now').addEventListener('click', () => {
+        unlocked = false; pinBuffer = ''; updatePinUI();
+      });
+
+      document.getElementById('btn-save-pin').addEventListener('click', () => {
+        const val = document.getElementById('new-pin-input').value.trim();
+        if (!/^\d{4}$/.test(val)) {
+          toast('กรุณาใส่ตัวเลข 4 หลัก');
+          return;
+        }
+        state.pin = val;
+        unlocked = true;
+        document.getElementById('new-pin-input').value = '';
+        save(); updatePinUI();
+        toast('ตั้งรหัส PIN เรียบร้อยแล้ว');
+      });
+
+      document.getElementById('btn-remove-pin').addEventListener('click', () => {
+        state.pin = '';
+        unlocked = true;
+        save(); updatePinUI();
+        toast('ปิดการใช้รหัส PIN แล้ว');
       });
 
       document.getElementById('btn-export').addEventListener('click', () => {
@@ -777,7 +1183,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `money-iphone-backup-${todayISO()}.json`;
+        a.download = `money-backup-${todayISO()}.json`;
         a.click();
         URL.revokeObjectURL(url);
         toast('ดาวน์โหลดไฟล์สำรองแล้ว');
@@ -789,12 +1195,30 @@
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            state = { ...defaultState(), ...JSON.parse(reader.result) };
-            save(); render(); toast('นำเข้าข้อมูลสำเร็จ');
+            const parsed = JSON.parse(reader.result);
+            state = { ...defaultState(), ...parsed };
+            save(); render(); settingsModal.classList.add('hidden');
+            toast('นำเข้าข้อมูลสำเร็จ');
           } catch { toast('ไฟล์สำรองไม่ถูกต้อง'); }
         };
         reader.readAsText(file);
         e.target.value = '';
+      });
+
+      document.getElementById('btn-start-fresh').addEventListener('click', () => {
+        if (!confirm('ต้องการล้างข้อมูลทั้งหมดเพื่อเริ่มต้นที่ ฿0 ใช่ไหม?')) return;
+        state = emptyState();
+        walletFilter = 'ทั้งหมด';
+        save(); render(); settingsModal.classList.add('hidden');
+        toast('ล้างข้อมูลเรียบร้อย เริ่มต้นที่ ฿0');
+      });
+
+      document.getElementById('btn-load-demo').addEventListener('click', () => {
+        const keepPin = state.pin;
+        state = { ...defaultState(), pin: keepPin };
+        walletFilter = 'ทั้งหมด';
+        save(); render(); settingsModal.classList.add('hidden');
+        toast('โหลดข้อมูลตัวอย่างแล้ว');
       });
 
       render();
