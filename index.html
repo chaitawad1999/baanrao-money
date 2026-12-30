@@ -4,251 +4,223 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="กระเป๋าเงิน" />
-  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0d0f12" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#07090d" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
-  <title>กระเป๋าเงินบ้านเรา — รายรับ รายจ่าย & เงินที่ใช้ได้</title>
+  <title>กระเป๋าเงินของฉัน — Personal Finance & AI</title>
   <style>
     :root {
-      --bg: #f5f5f7;
-      --card: #ffffff;
-      --content: #f0f2f5;
-      --border: #e5e7eb;
-      --text: #111827;
-      --muted: #6b7280;
+      --bg: #f2f4f7;
+      --bg-grad: radial-gradient(900px 420px at 15% -10%, rgba(15,118,110,0.12), transparent 60%),
+                 radial-gradient(700px 380px at 95% 0%, rgba(14,165,233,0.08), transparent 55%);
+      --card: rgba(255, 255, 255, 0.86);
+      --card-solid: #ffffff;
+      --content: rgba(15, 23, 42, 0.045);
+      --border: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --muted: #64748b;
       --primary: #0f766e;
+      --primary-2: #0891b2;
       --primary-fg: #ffffff;
       --success: #059669;
       --warning: #d97706;
       --error: #dc2626;
       --link: #0f766e;
+      --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+      --nav-bg: rgba(255, 255, 255, 0.84);
       --c1: #0f766e;
-      --c2: #2563eb;
+      --c2: #0284c7;
       --c3: #d97706;
       --c4: #dc2626;
       --c5: #64748b;
-      --c6: #0891b2;
+      --c6: #0d9488;
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0d0f12;
-        --card: #16191f;
-        --content: #1f242d;
-        --border: #2a303c;
-        --text: #f3f4f6;
-        --muted: #9ca3af;
+        --bg: #07090d;
+        --bg-grad: radial-gradient(900px 460px at 12% -10%, rgba(20,184,166,0.16), transparent 60%),
+                   radial-gradient(700px 380px at 95% -5%, rgba(14,165,233,0.12), transparent 55%);
+        --card: rgba(17, 22, 30, 0.78);
+        --card-solid: #11161e;
+        --content: rgba(255, 255, 255, 0.055);
+        --border: rgba(255, 255, 255, 0.09);
+        --text: #f1f5f9;
+        --muted: #94a3b8;
         --primary: #14b8a6;
+        --primary-2: #38bdf8;
         --primary-fg: #042f2e;
         --success: #34d399;
         --warning: #fbbf24;
         --error: #f87171;
         --link: #2dd4bf;
+        --shadow: 0 18px 42px -16px rgba(0, 0, 0, 0.65);
+        --nav-bg: rgba(14, 18, 25, 0.82);
         --c1: #14b8a6;
-        --c2: #60a5fa;
+        --c2: #38bdf8;
         --c3: #fbbf24;
         --c4: #f87171;
         --c5: #94a3b8;
-        --c6: #22d3ee;
+        --c6: #2dd4bf;
       }
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
+      margin: 0; padding: 0;
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Noto Sans Thai", "Thonburi", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Noto Sans Thai", "Thonburi", sans-serif;
       font-size: 15px;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      min-height: 100%;
     }
 
     .hidden { display: none !important; }
 
     .app {
-      max-width: 780px;
+      max-width: 720px;
       margin: 0 auto;
-      padding: 0 16px calc(40px + env(safe-area-inset-bottom));
+      padding: 0 16px calc(108px + env(safe-area-inset-bottom));
     }
 
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      position: sticky; top: 0; z-index: 20;
       margin: 0 -16px;
       padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
-      background: var(--bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(var(--bg), 0.7);
       border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
 
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: var(--primary); color: var(--primary-fg);
+      width: 34px; height: 34px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: var(--primary-fg);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 6px 18px -6px rgba(20, 184, 166, 0.55);
     }
-    .brand h1 { font-size: 16px; margin: 0; font-weight: 650; }
-    .brand p { font-size: 12px; margin: 0; color: var(--muted); }
+    .brand h1 { font-size: 15px; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 11px; margin: 0; color: var(--muted); }
 
     .header-actions { display: flex; align-items: center; gap: 6px; }
     .chip-btn, input[type="month"] {
-      height: 36px;
-      padding: 0 11px;
-      border-radius: 10px;
+      height: 34px; padding: 0 11px; border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      font-size: 13px;
-      font-family: inherit;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
+      font-size: 12px; font-weight: 600; font-family: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
     }
+    .chip-btn:active { transform: scale(0.96); }
 
-    main { padding-top: 16px; display: flex; flex-direction: column; gap: 16px; }
+    main { padding-top: 16px; }
+    .tab-view { display: flex; flex-direction: column; gap: 14px; animation: fadeUp 0.22s ease-out; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .card {
       background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 22px;
       padding: 16px;
+      box-shadow: var(--shadow);
     }
 
-    .hero-top { display: flex; flex-direction: column; gap: 12px; }
-    @media (min-width: 560px) {
-      .hero-top { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+    .hero-card {
+      position: relative; overflow: hidden;
+      background: linear-gradient(155deg, rgba(20,184,166,0.12), var(--card) 52%);
+    }
+    .hero-top { display: flex; flex-direction: column; gap: 14px; }
+    @media (min-width: 520px) {
+      .hero-top { flex-direction: row; align-items: center; justify-content: space-between; }
     }
     .label { font-size: 12px; color: var(--muted); }
-    .hero-amount {
-      font-size: 34px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-      margin-top: 2px;
-      line-height: 1.15;
+    .hero-label-row { display: flex; align-items: center; gap: 6px; }
+    .eye-btn {
+      border: none; background: var(--content); color: var(--muted);
+      width: 26px; height: 26px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
     }
-    .hero-formula { font-size: 12px; color: var(--muted); margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+    .hero-amount {
+      font-size: 36px; font-weight: 750; letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums; margin-top: 2px; line-height: 1.1;
+    }
+    .hero-formula { font-size: 12px; color: var(--muted); margin: 5px 0 0; font-variant-numeric: tabular-nums; }
 
     .daily-box {
       background: var(--content);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 14px;
+      border-radius: 16px;
+      padding: 12px 14px;
       min-width: 170px;
+      display: flex; align-items: center; gap: 12px;
     }
-    .daily-val { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .daily-val { font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.2; }
 
     .bar-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
     .bar-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
-    .bar-track { width: 100%; height: 8px; background: var(--content); border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+    .bar-track { width: 100%; height: 7px; background: var(--content); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 14px;
-    }
-    @media (min-width: 560px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
-    .kpi {
-      background: var(--content);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-    .kpi-val { font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 3px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
+    @media (min-width: 520px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { background: var(--content); border-radius: 14px; padding: 10px 12px; border: 1px solid var(--border); }
+    .kpi-val { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
     .kpi-input {
-      width: 100%;
-      border: none;
-      border-bottom: 1px dashed var(--border);
-      background: transparent;
-      color: var(--text);
-      font-size: 16px;
-      font-weight: 650;
-      font-variant-numeric: tabular-nums;
-      padding: 2px 0 0;
-      margin-top: 2px;
-      outline: none;
+      width: 100%; border: none; border-bottom: 1px dashed var(--border);
+      background: transparent; color: var(--text); font-size: 16px; font-weight: 700;
+      font-variant-numeric: tabular-nums; padding: 2px 0 0; margin-top: 1px; outline: none;
     }
 
-    /* Wallets Strip */
-    .wallets-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
+    .wallets-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .wallet-card {
-      background: var(--content);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: left;
-      cursor: pointer;
-      color: var(--text);
-      font-family: inherit;
-      transition: border-color 0.15s ease;
+      background: var(--content); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 10px; text-align: left;
+      cursor: pointer; color: var(--text); font-family: inherit;
+      transition: transform 0.12s ease, border-color 0.15s ease;
     }
-    .wallet-card.active { border-color: var(--primary); background: var(--card); }
-    .wallet-name { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wallet-card:active { transform: scale(0.97); }
+    .wallet-card.active { border-color: var(--primary); background: var(--card-solid); }
+    .wallet-name { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .wallet-bal { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 3px; }
 
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .card-head h2 { font-size: 15px; margin: 0; font-weight: 650; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .card-head h2 { font-size: 15px; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
 
     .seg {
-      display: inline-flex;
-      background: var(--content);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 3px;
-      gap: 2px;
+      display: inline-flex; background: var(--content);
+      border: 1px solid var(--border); border-radius: 12px; padding: 3px; gap: 2px;
     }
     .seg button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 6px 14px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      border: none; background: transparent; color: var(--muted);
+      padding: 6px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .seg button.active {
-      background: var(--primary);
-      color: var(--primary-fg);
-    }
+    .seg button.active { background: var(--primary); color: var(--primary-fg); }
 
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 12px; color: var(--muted); }
     .input, select {
-      width: 100%;
-      height: 44px;
-      padding: 0 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--content);
-      color: var(--text);
-      font-size: 16px;
-      font-family: inherit;
-      outline: none;
+      width: 100%; height: 44px; padding: 0 12px; border-radius: 13px;
+      border: 1px solid var(--border); background: var(--content); color: var(--text);
+      font-size: 16px; font-family: inherit; outline: none;
     }
     .input:focus, select:focus { border-color: var(--primary); }
 
@@ -261,69 +233,46 @@
 
     .quick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0; }
     .quick-amt {
-      border: 1px solid var(--border);
-      background: var(--content);
-      color: var(--text);
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 13px;
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
+      border: 1px solid var(--border); background: var(--content); color: var(--text);
+      border-radius: 10px; padding: 6px 11px; font-size: 12px; font-weight: 600;
+      font-variant-numeric: tabular-nums; cursor: pointer;
     }
+    .quick-amt:active { transform: scale(0.96); }
 
     .btn-primary {
-      height: 44px;
-      padding: 0 22px;
-      border: none;
-      border-radius: 12px;
-      background: var(--primary);
-      color: var(--primary-fg);
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
+      height: 44px; padding: 0 22px; border: none; border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: var(--primary-fg); font-size: 15px; font-weight: 700;
+      cursor: pointer; width: 100%;
+      box-shadow: 0 8px 20px -8px rgba(20, 184, 166, 0.55);
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
+    .btn-primary:active { transform: scale(0.98); }
     .btn-danger {
-      height: 40px;
-      padding: 0 14px;
-      border: 1px solid var(--error);
-      border-radius: 10px;
-      background: transparent;
-      color: var(--error);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      height: 40px; padding: 0 14px; border: 1px solid var(--error);
+      border-radius: 11px; background: transparent; color: var(--error);
+      font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .btn-link {
-      border: none;
-      background: transparent;
-      color: var(--link);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 4px;
+      border: none; background: transparent; color: var(--link);
+      font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px;
     }
 
     .list { display: flex; flex-direction: column; }
     .list-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 0; border-bottom: 1px solid var(--border);
     }
     .list-item:last-child { border-bottom: none; }
-    .list-item input[type="checkbox"] {
-      width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0;
-    }
+    .list-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; }
     .item-main { flex: 1; min-width: 0; }
-    .item-title { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .item-title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .item-sub { font-size: 12px; color: var(--muted); }
-    .item-amt { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .item-amt { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .done { text-decoration: line-through; color: var(--muted); }
     .icon-btn {
       border: none; background: transparent; color: var(--muted);
-      font-size: 12px; padding: 6px 8px; border-radius: 8px; cursor: pointer;
+      font-size: 12px; font-weight: 600; padding: 6px 8px; border-radius: 9px; cursor: pointer;
     }
     .icon-btn:hover { background: var(--content); color: var(--text); }
     .icon-btn.del:hover { color: var(--error); }
@@ -353,74 +302,91 @@
     .text-warning { color: var(--warning); }
     .text-error { color: var(--error); }
 
+    /* Floating iOS-style Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 460px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.35);
+      z-index: 30;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      border-radius: 17px; padding: 8px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-btn.active {
+      background: var(--content);
+      color: var(--primary);
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 40;
       background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
       display: flex; align-items: center; justify-content: center;
       padding: 16px;
     }
     .modal {
       width: 100%; max-width: 420px;
-      background: var(--card);
+      background: var(--card-solid);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 20px;
       display: flex; flex-direction: column; gap: 16px;
       max-height: 90vh; overflow-y: auto;
     }
     .modal-head { display: flex; align-items: center; justify-content: space-between; }
-    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 650; }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
     .modal-section { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
 
     /* PIN Lock Screen */
     .pin-screen {
       position: fixed; inset: 0; z-index: 60;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
-      padding: 24px;
-      gap: 20px;
+      padding: 24px; gap: 20px;
     }
     .pin-dots { display: flex; gap: 16px; margin: 6px 0; }
-    .pin-dot {
-      width: 16px; height: 16px; border-radius: 99px;
-      border: 2px solid var(--border);
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .pin-dot.filled { background: var(--primary); border-color: var(--primary); }
-    .pin-pad {
-      display: grid; grid-template-columns: repeat(3, 72px); gap: 14px;
-    }
+    .pin-dot { width: 16px; height: 16px; border-radius: 99px; border: 2px solid var(--border); transition: all 0.15s ease; }
+    .pin-dot.filled { background: var(--primary); border-color: var(--primary); transform: scale(1.1); }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; }
     .pin-key {
       width: 72px; height: 72px; border-radius: 99px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
       font-size: 24px; font-weight: 600;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .pin-key:active { background: var(--content); transform: scale(0.96); }
+    .pin-key:active { background: var(--content); transform: scale(0.95); }
     .pin-key.empty { border: none; background: transparent; pointer-events: none; }
     .pin-msg { font-size: 13px; color: var(--error); min-height: 18px; }
 
     .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(20px + env(safe-area-inset-bottom));
+      position: fixed; left: 50%;
+      bottom: calc(96px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
-      background: var(--text);
-      color: var(--bg);
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 80;
-      white-space: nowrap;
+      background: var(--text); color: var(--bg);
+      padding: 10px 16px; border-radius: 14px;
+      font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+      z-index: 80; white-space: nowrap;
     }
     .toast.show { opacity: 1; }
   </style>
@@ -428,15 +394,15 @@
 <body>
   <!-- PIN Lock Screen -->
   <div id="pin-screen" class="pin-screen hidden" role="dialog" aria-label="กรอกรหัส PIN">
-    <div class="logo" style="width:48px;height:48px;border-radius:14px" aria-hidden="true">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <div class="logo" style="width:52px;height:52px;border-radius:16px" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="11" width="18" height="11" rx="2" />
         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
       </svg>
     </div>
     <div style="text-align:center">
-      <h2 id="pin-title" style="margin:0;font-size:18px">ใส่รหัส PIN 4 หลัก</h2>
-      <p id="pin-subtitle" class="label" style="margin:4px 0 0">เพื่อเข้าใช้งานกระเป๋าเงินบ้านเรา</p>
+      <h2 id="pin-title" style="margin:0;font-size:19px">ใส่รหัส PIN 4 หลัก</h2>
+      <p id="pin-subtitle" class="label" style="margin:4px 0 0">กระเป๋าเงินส่วนตัวของคุณ</p>
     </div>
     <div class="pin-dots" id="pin-dots">
       <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
@@ -463,192 +429,277 @@
     <header>
       <div class="brand">
         <div class="logo" aria-hidden="true">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
             <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
           </svg>
         </div>
         <div>
           <h1>กระเป๋าเงินของฉัน</h1>
-          <p>ส่วนตัว · บันทึกในเครื่องนี้เท่านั้น</p>
+          <p>ส่วนตัว · ออฟไลน์ 100%</p>
         </div>
       </div>
       <div class="header-actions">
         <input id="month-picker" type="month" aria-label="เลือกเดือน" />
         <button id="btn-lock-now" type="button" class="chip-btn hidden" title="ล็อกหน้าจอ" aria-label="ล็อกหน้าจอ">ล็อก</button>
-        <button id="btn-settings" type="button" class="chip-btn" aria-label="ตั้งค่า">ตั้งค่า</button>
       </div>
     </header>
 
     <main>
-      <!-- Hero Summary -->
-      <section class="card">
-        <div class="hero-top">
+      <!-- TAB 1: HOME -->
+      <div id="tab-home" class="tab-view">
+        <!-- Hero Summary -->
+        <section class="card hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-label-row">
+                <span class="label">เงินที่ใช้ได้จริงตอนนี้</span>
+                <button id="btn-eye" type="button" class="eye-btn" title="ซ่อน/แสดงยอดเงิน" aria-label="ซ่อนหรือแสดงยอดเงิน">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+              <div id="hero-available" class="hero-amount">฿0.00</div>
+              <p id="hero-formula" class="hero-formula">สุทธิ ฿0 − กันไว้/บิล ฿0</p>
+            </div>
+            <div class="daily-box">
+              <svg width="46" height="46" viewBox="0 0 48 48" style="transform:rotate(-90deg);flex-shrink:0" aria-hidden="true">
+                <circle cx="24" cy="24" r="19" fill="none" stroke="var(--border)" stroke-width="5"/>
+                <circle id="daily-ring" cx="24" cy="24" r="19" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="0"/>
+              </svg>
+              <div>
+                <div class="label">ใช้ได้เฉลี่ย/วัน</div>
+                <div id="hero-daily" class="daily-val">฿0</div>
+                <div id="hero-days-left" class="label">เหลือ - วัน</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bar-wrap">
+            <div class="bar-head">
+              <span>รายจ่ายเทียบรายรับเดือนนี้</span>
+              <span id="ratio-pct">0%</span>
+            </div>
+            <div class="bar-track">
+              <div id="ratio-bar" class="bar-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <label for="opening-balance" class="label">เงินตั้งต้นยกมา (฿)</label>
+              <input id="opening-balance" type="number" inputmode="decimal" step="100" class="kpi-input" />
+            </div>
+            <div class="kpi">
+              <div class="label">รายรับเดือนนี้</div>
+              <div id="kpi-income" class="kpi-val text-success">฿0</div>
+            </div>
+            <div class="kpi">
+              <div class="label">รายจ่ายเดือนนี้</div>
+              <div id="kpi-expense" class="kpi-val">฿0</div>
+            </div>
+            <div class="kpi">
+              <div class="label">กันไว้/บิลรอจ่าย</div>
+              <div id="kpi-reserved" class="kpi-val text-warning">฿0</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Wallets -->
+        <section class="card">
+          <div class="card-head" style="margin-bottom:10px">
+            <h2>กระเป๋าเงิน</h2>
+            <button id="btn-wallet-all" type="button" class="btn-link">ดูทั้งหมด</button>
+          </div>
+          <div id="wallets-grid" class="wallets-grid"></div>
+        </section>
+
+        <!-- Quick Add -->
+        <section class="card">
+          <div class="card-head">
+            <h2>บันทึกรายการ</h2>
+            <div class="seg">
+              <button type="button" id="btn-type-expense" class="active">รายจ่าย</button>
+              <button type="button" id="btn-type-income">รายรับ</button>
+            </div>
+          </div>
+          <form id="form-tx" style="display:flex;flex-direction:column;gap:10px">
+            <div class="form-grid row2">
+              <div class="field">
+                <label for="tx-title">รายการ</label>
+                <input id="tx-title" type="text" required placeholder="เช่น ข้าวกลางวัน, ค่าน้ำ, เงินเดือน" class="input" />
+              </div>
+              <div class="field">
+                <label for="tx-amount">จำนวนเงิน (฿)</label>
+                <input id="tx-amount" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="0.00" class="input" />
+              </div>
+            </div>
+            <div class="quick-row">
+              <span class="label" style="margin-right:2px">เพิ่มไว:</span>
+              <button type="button" class="quick-amt" data-amt="50">+50</button>
+              <button type="button" class="quick-amt" data-amt="100">+100</button>
+              <button type="button" class="quick-amt" data-amt="300">+300</button>
+              <button type="button" class="quick-amt" data-amt="500">+500</button>
+              <button type="button" class="quick-amt" data-amt="1000">+1,000</button>
+            </div>
+            <div class="form-grid row3">
+              <div class="field">
+                <label for="tx-cat">หมวดหมู่</label>
+                <select id="tx-cat"></select>
+              </div>
+              <div class="field">
+                <label for="tx-wallet">กระเป๋าเงิน</label>
+                <select id="tx-wallet"></select>
+              </div>
+            </div>
+            <div class="form-grid row4">
+              <div class="field">
+                <label for="tx-date">วันที่</label>
+                <input id="tx-date" type="date" required class="input" />
+              </div>
+              <button type="submit" class="btn-primary">บันทึก</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- TAB 2: AI & ANALYTICS -->
+      <div id="tab-ai" class="tab-view hidden">
+        <section class="card hero-card" id="ai-card">
+          <div class="card-head" style="margin-bottom:8px">
+            <div>
+              <h2>AI คำนวณ & วิเคราะห์เงิน</h2>
+              <div class="label">พิมพ์ภาษาพูดได้เลย เช่น "กินกาแฟ 65 เงินสด" หรือ "เงินเดือน 28000"</div>
+            </div>
+          </div>
+          <form id="form-ai" style="display:flex;gap:8px;margin-bottom:10px">
+            <input id="ai-input" type="text" placeholder="เช่น ข้าวมันไก่ 60 เงินสด, ค่าน้ำ 240" class="input" style="flex:1;height:42px" />
+            <button type="submit" class="btn-primary" style="width:auto;height:42px;padding:0 16px;white-space:nowrap">คำนวณ</button>
+          </form>
+          <div id="ai-preview" class="hidden" style="background:var(--content);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px"></div>
+          <div id="ai-insight" style="background:var(--content);border-radius:14px;padding:12px;font-size:13px;line-height:1.6"></div>
+          <div class="quick-row" style="margin-top:10px">
+            <button type="button" class="quick-amt ai-ask" data-q="daily">วันนี้ใช้ได้เท่าไหร่?</button>
+            <button type="button" class="quick-amt ai-ask" data-q="top">หมวดไหนจ่ายเยอะสุด?</button>
+            <button type="button" class="quick-amt ai-ask" data-q="forecast">สิ้นเดือนเหลือเท่าไหร่?</button>
+          </div>
+        </section>
+
+        <!-- 7-Day Trend Bar Chart -->
+        <section class="card">
+          <div class="card-head">
+            <h2>รายจ่าย 7 วันล่าสุด</h2>
+            <span id="week-total" class="label" style="font-variant-numeric:tabular-nums">รวม ฿0</span>
+          </div>
+          <div id="week-chart" style="width:100%"></div>
+        </section>
+
+        <!-- Donut Chart -->
+        <section class="card">
+          <div class="card-head">
+            <h2>สัดส่วนรายจ่ายเดือนนี้</h2>
+          </div>
+          <div class="chart-wrap">
+            <div id="chart-donut" class="donut-box"></div>
+            <div id="chart-legend" class="legend"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: HISTORY -->
+      <div id="tab-history" class="tab-view hidden">
+        <section class="card">
+          <div class="card-head" style="flex-wrap:wrap">
+            <h2 id="tx-list-title">รายการเคลื่อนไหว</h2>
+            <div class="filter-row">
+              <input id="tx-search" type="search" placeholder="ค้นหา..." class="input" />
+              <select id="tx-filter">
+                <option value="all">ทั้งหมด</option>
+                <option value="expense">รายจ่าย</option>
+                <option value="income">รายรับ</option>
+              </select>
+            </div>
+          </div>
+          <div id="tx-list" class="list"></div>
+        </section>
+      </div>
+
+      <!-- TAB 4: BILLS & SETTINGS -->
+      <div id="tab-settings" class="tab-view hidden">
+        <!-- Reserved / Bills -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>เงินกันไว้ & บิลรอจ่าย</h2>
+              <div class="label">หักออกจากเงินที่ใช้ได้จริงอัตโนมัติ</div>
+            </div>
+            <button id="btn-reset-reserved" type="button" class="btn-link">รีเซ็ตบิล</button>
+          </div>
+          <div id="reserved-list" class="list"></div>
+          <form id="form-reserved" class="res-add">
+            <input id="res-name" type="text" required placeholder="เช่น ค่าเน็ต, เงินออม" class="input" />
+            <input id="res-amount" type="number" inputmode="decimal" min="1" step="1" required placeholder="บาท" class="input" />
+            <button type="submit" class="chip-btn">+ เพิ่ม</button>
+          </form>
+        </section>
+
+        <!-- PIN Lock -->
+        <section class="card">
+          <div style="font-size:15px;font-weight:700;margin-bottom:4px">ล็อกหน้าจอด้วยรหัส PIN 4 หลัก</div>
+          <p id="pin-status-text" class="label" style="margin:0 0 10px">ยังไม่ได้ตั้งรหัส PIN</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="new-pin-input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="PIN 4 หลัก" class="input" style="width:140px;height:40px;text-align:center;letter-spacing:4px" />
+            <button id="btn-save-pin" type="button" class="chip-btn" style="height:40px;font-weight:600">ตั้งรหัส PIN</button>
+            <button id="btn-remove-pin" type="button" class="chip-btn hidden" style="height:40px;color:var(--error)">ปิด PIN</button>
+          </div>
+        </section>
+
+        <!-- Backup & Reset -->
+        <section class="card" style="display:flex;flex-direction:column;gap:12px">
           <div>
-            <div class="label">เงินที่ใช้ได้จริงตอนนี้</div>
-            <div id="hero-available" class="hero-amount">฿0.00</div>
-            <p id="hero-formula" class="hero-formula">สุทธิ ฿0 − กันไว้/บิล ฿0</p>
-          </div>
-          <div class="daily-box">
-            <div class="label">ใช้ได้เฉลี่ยต่อวัน</div>
-            <div id="hero-daily" class="daily-val">฿0</div>
-            <div id="hero-days-left" class="label">เหลือ - วัน</div>
-          </div>
-        </div>
-
-        <div class="bar-wrap">
-          <div class="bar-head">
-            <span>รายจ่ายเทียบรายรับเดือนนี้</span>
-            <span id="ratio-pct">0%</span>
-          </div>
-          <div class="bar-track">
-            <div id="ratio-bar" class="bar-fill" style="width:0%"></div>
-          </div>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi">
-            <label for="opening-balance" class="label">เงินตั้งต้นยกมา (฿)</label>
-            <input id="opening-balance" type="number" inputmode="decimal" step="100" class="kpi-input" />
-          </div>
-          <div class="kpi">
-            <div class="label">รายรับเดือนนี้</div>
-            <div id="kpi-income" class="kpi-val text-success">฿0</div>
-          </div>
-          <div class="kpi">
-            <div class="label">รายจ่ายเดือนนี้</div>
-            <div id="kpi-expense" class="kpi-val">฿0</div>
-          </div>
-          <div class="kpi">
-            <div class="label">กันไว้/บิลรอจ่าย</div>
-            <div id="kpi-reserved" class="kpi-val text-warning">฿0</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Wallets Summary -->
-      <section class="card">
-        <div class="card-head" style="margin-bottom:10px">
-          <h2>ยอดแยกตามกระเป๋าเงิน</h2>
-          <button id="btn-wallet-all" type="button" class="btn-link">ดูทั้งหมด</button>
-        </div>
-        <div id="wallets-grid" class="wallets-grid"></div>
-      </section>
-
-      <!-- AI Smart Calculator & Forecast -->
-      <section class="card" id="ai-card">
-        <div class="card-head" style="margin-bottom:8px">
-          <div>
-            <h2>AI คำนวณ & วิเคราะห์เงินของฉัน</h2>
-            <div class="label">พิมพ์ภาษาพูดได้เลย เช่น "กินกาแฟ 65 เงินสด" หรือ "เงินเดือน 28000"</div>
-          </div>
-        </div>
-        <form id="form-ai" style="display:flex;gap:8px;margin-bottom:10px">
-          <input id="ai-input" type="text" placeholder="เช่น ข้าวมันไก่ 60 เงินสด, ค่าน้ำ 240" class="input" style="flex:1;height:42px" />
-          <button type="submit" class="btn-primary" style="width:auto;height:42px;padding:0 16px;white-space:nowrap">คำนวณ</button>
-        </form>
-        <div id="ai-preview" class="hidden" style="background:var(--content);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px"></div>
-        <div id="ai-insight" style="background:var(--content);border-radius:12px;padding:12px;font-size:13px;line-height:1.55"></div>
-        <div class="quick-row" style="margin-top:8px">
-          <button type="button" class="quick-amt ai-ask" data-q="daily">วันนี้ใช้ได้เท่าไหร่?</button>
-          <button type="button" class="quick-amt ai-ask" data-q="top">หมวดไหนจ่ายเยอะสุด?</button>
-          <button type="button" class="quick-amt ai-ask" data-q="forecast">สิ้นเดือนเหลือเท่าไหร่?</button>
-        </div>
-      </section>
-
-      <!-- Quick Add -->
-      <section class="card">
-        <div class="card-head">
-          <h2>บันทึกรายการ</h2>
-          <div class="seg">
-            <button type="button" id="btn-type-expense" class="active">รายจ่าย</button>
-            <button type="button" id="btn-type-income">รายรับ</button>
-          </div>
-        </div>
-        <form id="form-tx" style="display:flex;flex-direction:column;gap:10px">
-          <div class="form-grid row2">
-            <div class="field">
-              <label for="tx-title">รายการ</label>
-              <input id="tx-title" type="text" required placeholder="เช่น ข้าวกลางวัน, ค่าน้ำ, เงินเดือน" class="input" />
-            </div>
-            <div class="field">
-              <label for="tx-amount">จำนวนเงิน (฿)</label>
-              <input id="tx-amount" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="0.00" class="input" />
+            <div style="font-size:15px;font-weight:700">สำรอง & กู้คืนข้อมูล</div>
+            <p class="label" style="margin:2px 0 8px">เก็บไฟล์สำรองไว้ใน iCloud Drive หรือแอปไฟล์</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button id="btn-export" type="button" class="chip-btn">ดาวน์โหลดไฟล์สำรอง (.json)</button>
+              <label class="chip-btn">
+                นำเข้าไฟล์สำรอง
+                <input id="input-import" type="file" accept="application/json" class="hidden" />
+              </label>
             </div>
           </div>
-          <div class="quick-row">
-            <span class="label" style="margin-right:2px">เพิ่มไว:</span>
-            <button type="button" class="quick-amt" data-amt="50">+50</button>
-            <button type="button" class="quick-amt" data-amt="100">+100</button>
-            <button type="button" class="quick-amt" data-amt="300">+300</button>
-            <button type="button" class="quick-amt" data-amt="500">+500</button>
-            <button type="button" class="quick-amt" data-amt="1000">+1,000</button>
-          </div>
-          <div class="form-grid row3">
-            <div class="field">
-              <label for="tx-cat">หมวดหมู่</label>
-              <select id="tx-cat"></select>
-            </div>
-            <div class="field">
-              <label for="tx-wallet">กระเป๋าเงิน</label>
-              <select id="tx-wallet"></select>
+          <div style="border-top:1px solid var(--border);padding-top:12px">
+            <div style="font-size:15px;font-weight:700">เริ่มต้นใหม่ / ล้างข้อมูล</div>
+            <p class="label" style="margin:2px 0 8px">ลบข้อมูลทั้งหมดให้เป็น ฿0 หรือโหลดตัวอย่างทดสอบ</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button id="btn-start-fresh" type="button" class="btn-danger">ล้างข้อมูลทั้งหมด (฿0)</button>
+              <button id="btn-load-demo" type="button" class="chip-btn" style="height:40px">โหลดข้อมูลตัวอย่าง</button>
             </div>
           </div>
-          <div class="form-grid row4">
-            <div class="field">
-              <label for="tx-date">วันที่</label>
-              <input id="tx-date" type="date" required class="input" />
-            </div>
-            <button type="submit" class="btn-primary">บันทึก</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- Reserved / Bills -->
-      <section class="card">
-        <div class="card-head">
-          <div>
-            <h2>เงินกันไว้ & บิลรอจ่าย</h2>
-            <div class="label">หักออกจากเงินที่ใช้ได้จริงอัตโนมัติ</div>
-          </div>
-          <button id="btn-reset-reserved" type="button" class="btn-link">รีเซ็ตบิล</button>
-        </div>
-        <div id="reserved-list" class="list"></div>
-        <form id="form-reserved" class="res-add">
-          <input id="res-name" type="text" required placeholder="เช่น ค่าเน็ต, เงินออม" class="input" />
-          <input id="res-amount" type="number" inputmode="decimal" min="1" step="1" required placeholder="บาท" class="input" />
-          <button type="submit" class="chip-btn">+ เพิ่ม</button>
-        </form>
-      </section>
-
-      <!-- Chart -->
-      <section class="card">
-        <div class="card-head">
-          <h2>สัดส่วนรายจ่ายเดือนนี้</h2>
-        </div>
-        <div class="chart-wrap">
-          <div id="chart-donut" class="donut-box"></div>
-          <div id="chart-legend" class="legend"></div>
-        </div>
-      </section>
-
-      <!-- History -->
-      <section class="card">
-        <div class="card-head" style="flex-wrap:wrap">
-          <h2 id="tx-list-title">รายการเคลื่อนไหว</h2>
-          <div class="filter-row">
-            <input id="tx-search" type="search" placeholder="ค้นหา..." class="input" />
-            <select id="tx-filter">
-              <option value="all">ทั้งหมด</option>
-              <option value="expense">รายจ่าย</option>
-              <option value="income">รายรับ</option>
-            </select>
-          </div>
-        </div>
-        <div id="tx-list" class="list"></div>
-      </section>
+        </section>
+      </div>
     </main>
   </div>
+
+  <!-- Floating Bottom Nav -->
+  <nav class="bottom-nav" aria-label="เมนูหลัก">
+    <button type="button" class="nav-btn active" data-tab="home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+      <span>หน้าหลัก</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="ai">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>
+      <span>AI</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="history">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+      <span>รายการ</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      <span>บิล/ตั้งค่า</span>
+    </button>
+  </nav>
 
   <!-- Edit Transaction Modal -->
   <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-label="แก้ไขรายการ">
@@ -690,50 +741,6 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
-  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-label="ตั้งค่า">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>ตั้งค่า & ข้อมูล</h3>
-        <button id="btn-close-settings" type="button" class="icon-btn" aria-label="ปิด">✕</button>
-      </div>
-
-      <!-- PIN Lock -->
-      <div class="modal-section" style="border-top:none;padding-top:0">
-        <div style="font-size:14px;font-weight:600">ล็อกหน้าจอด้วยรหัส PIN 4 หลัก</div>
-        <p id="pin-status-text" class="label" style="margin:0">ยังไม่ได้ตั้งรหัส PIN</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input id="new-pin-input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="PIN 4 หลัก" class="input" style="width:140px;height:40px;text-align:center;letter-spacing:4px" />
-          <button id="btn-save-pin" type="button" class="chip-btn" style="height:40px;font-weight:600">ตั้งรหัส PIN</button>
-          <button id="btn-remove-pin" type="button" class="chip-btn hidden" style="height:40px;color:var(--error)">ปิด PIN</button>
-        </div>
-      </div>
-
-      <!-- Backup & Restore -->
-      <div class="modal-section">
-        <div style="font-size:14px;font-weight:600">สำรอง & กู้คืนข้อมูล</div>
-        <p class="label" style="margin:0">เก็บไฟล์สำรองไว้ใน iCloud Drive หรือแอปไฟล์</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button id="btn-export" type="button" class="chip-btn">ดาวน์โหลดไฟล์สำรอง (.json)</button>
-          <label class="chip-btn">
-            นำเข้าไฟล์สำรอง
-            <input id="input-import" type="file" accept="application/json" class="hidden" />
-          </label>
-        </div>
-      </div>
-
-      <!-- Start Fresh -->
-      <div class="modal-section">
-        <div style="font-size:14px;font-weight:600">เริ่มต้นใหม่ / ล้างข้อมูล</div>
-        <p class="label" style="margin:0">ลบข้อมูลตัวอย่างหรือข้อมูลทั้งหมดให้เป็น ฿0 เพื่อเริ่มใช้งานจริง</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button id="btn-start-fresh" type="button" class="btn-danger">ล้างข้อมูลทั้งหมด (เริ่ม ฿0)</button>
-          <button id="btn-load-demo" type="button" class="chip-btn" style="height:40px">โหลดข้อมูลตัวอย่าง</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div id="toast" class="toast"></div>
 
   <script>
@@ -743,6 +750,7 @@
       const EXPENSE_CATS = ['อาหาร & เครื่องดื่ม', 'ของใช้ในบ้าน', 'ค่าน้ำ/ไฟ/เน็ต', 'เดินทาง', 'ช้อปปิ้ง', 'สุขภาพ & อื่น ๆ'];
       const INCOME_CATS = ['เงินเดือน', 'รายได้เสริม', 'เงินคืน/ดอกเบี้ย', 'อื่น ๆ'];
       const WALLETS = ['บัญชีธนาคาร', 'เงินสด', 'บัตรเครดิต'];
+      const THAI_DAYS = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
 
       const pad = (n) => String(n).padStart(2, '0');
       const todayISO = () => {
@@ -771,13 +779,6 @@
         };
       };
 
-      const emptyState = () => ({
-        openingBalance: 0,
-        pin: state.pin || '',
-        transactions: [],
-        reserved: []
-      });
-
       const loadState = () => {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -800,6 +801,7 @@
       let txFilter = 'all';
       let walletFilter = 'ทั้งหมด';
       let txSearch = '';
+      let hideBalance = false;
       let pinBuffer = '';
       let unlocked = !state.pin;
 
@@ -814,6 +816,8 @@
 
       const fmt = (n, dec = 0) =>
         '฿' + (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+      const fmtPrivate = (n, dec = 0) => (hideBalance ? '฿•••,•••' : fmt(n, dec));
 
       let toastTimer = null;
       const toast = (msg) => {
@@ -831,10 +835,29 @@
         return last;
       };
 
-      // PIN Lock Logic
+      // Bottom Tab Switching
+      const switchTab = (tab) => {
+        ['home', 'ai', 'history', 'settings'].forEach((t) => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Privacy toggle
+      document.getElementById('btn-eye').addEventListener('click', () => {
+        hideBalance = !hideBalance;
+        render();
+      });
+
+      // PIN Logic
       const updatePinUI = () => {
-        const dots = document.querySelectorAll('#pin-dots .pin-dot');
-        dots.forEach((d, i) => d.classList.toggle('filled', i < pinBuffer.length));
+        document.querySelectorAll('#pin-dots .pin-dot').forEach((d, i) => d.classList.toggle('filled', i < pinBuffer.length));
         const hasPin = Boolean(state.pin);
         document.getElementById('btn-lock-now').classList.toggle('hidden', !hasPin);
         document.getElementById('btn-remove-pin').classList.toggle('hidden', !hasPin);
@@ -845,26 +868,19 @@
       const handlePinKey = (key) => {
         const msg = document.getElementById('pin-msg');
         msg.textContent = '';
-        if (key === 'del') {
-          pinBuffer = pinBuffer.slice(0, -1);
-          updatePinUI();
-          return;
-        }
+        if (key === 'del') { pinBuffer = pinBuffer.slice(0, -1); updatePinUI(); return; }
         if (pinBuffer.length >= 4) return;
         pinBuffer += key;
         updatePinUI();
         if (pinBuffer.length === 4) {
           if (pinBuffer === state.pin) {
-            unlocked = true;
-            pinBuffer = '';
-            updatePinUI();
+            unlocked = true; pinBuffer = ''; updatePinUI();
           } else {
-            msg.textContent = 'รหัส PIN ไม่ถูกต้อง ลองใหม่อีกครั้ง';
+            msg.textContent = 'รหัส PIN ไม่ถูกต้อง';
             setTimeout(() => { pinBuffer = ''; updatePinUI(); }, 250);
           }
         }
       };
-
       document.querySelectorAll('.pin-key[data-key]').forEach((btn) => {
         btn.addEventListener('click', () => handlePinKey(btn.dataset.key));
       });
@@ -893,7 +909,130 @@
         if (keepCat && cats.includes(keepCat)) sel.value = keepCat;
       };
 
-      let render = () => {
+      // AI Thai NLP
+      const parseThaiEntry = (text) => {
+        const raw = (text || '').trim();
+        if (!raw) return null;
+        const numMatch = raw.match(/([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)/);
+        if (!numMatch) return null;
+        const amount = parseFloat(numMatch[1].replace(/,/g, ''));
+        if (!amount || amount <= 0) return null;
+
+        let wallet = 'บัญชีธนาคาร';
+        if (/เงินสด|สด|กระเป๋า/.test(raw)) wallet = 'เงินสด';
+        else if (/บัตร|เครดิต|credit/i.test(raw)) wallet = 'บัตรเครดิต';
+
+        const isIncome = /เงินเดือน|รายรับ|รายได้|รับเงิน|โบนัส|เงินคืน|ดอกเบี้ย|ขายของได้|ได้เงิน|เข้าบัญชี|ค่าจ้าง/.test(raw);
+        const type = isIncome ? 'income' : 'expense';
+
+        let cat = isIncome ? 'อื่น ๆ' : 'อาหาร & เครื่องดื่ม';
+        if (isIncome) {
+          if (/เงินเดือน|โบนัส|ค่าจ้าง/.test(raw)) cat = 'เงินเดือน';
+          else if (/ขาย|เสริม|ฟรีแลนซ์|งานนอก/.test(raw)) cat = 'รายได้เสริม';
+          else if (/คืน|ดอกเบี้ย|ปันผล/.test(raw)) cat = 'เงินคืน/ดอกเบี้ย';
+        } else {
+          if (/ไฟ|น้ำ|เน็ต|โทรศัพท์|มือถือ|ค่าเช่า|ส่วนกลาง|บิล/.test(raw)) cat = 'ค่าน้ำ/ไฟ/เน็ต';
+          else if (/น้ำมัน|รถ|ทางด่วน|bts|mrt|แกร็บ|grab|เดินทาง|จอดรถ/i.test(raw)) cat = 'เดินทาง';
+          else if (/ของใช้|ทิชชู่|สบู่|ซักผ้า|ล้างจาน|เซเว่น|7-11|บิ๊กซี|โลตัส|ซูเปอร์/.test(raw)) cat = 'ของใช้ในบ้าน';
+          else if (/เสื้อ|กางเกง|รองเท้า|ช้อป|shopee|lazada|ของขวัญ|เกม/i.test(raw)) cat = 'ช้อปปิ้ง';
+          else if (/ยา|หมอ|โรงพยาบาล|คลินิก|สุขภาพ|ประกัน|ฟิตเนส/.test(raw)) cat = 'สุขภาพ & อื่น ๆ';
+          else if (/ข้าว|กาแฟ|ชา|น้ำ|ขนม|อาหาร|มื้อ|ก๋วยเตี๋ยว|บุฟเฟต์|กิน/.test(raw)) cat = 'อาหาร & เครื่องดื่ม';
+          else cat = 'ของใช้ในบ้าน';
+        }
+
+        let title = raw
+          .replace(numMatch[0], '')
+          .replace(/บาท|฿|เงินสด|บัตรเครดิต|บัตร|บัญชีธนาคาร|โอน|พร้อมเพย์/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!title) title = cat;
+        return { type, title, amount, cat, wallet, date: todayISO() };
+      };
+
+      const renderWeekChart = () => {
+        const days = [];
+        const now = new Date();
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(now);
+          d.setDate(now.getDate() - i);
+          const iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+          const sum = state.transactions
+            .filter((t) => t.type === 'expense' && t.date === iso)
+            .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+          days.push({ label: THAI_DAYS[d.getDay()], sum, isToday: i === 0 });
+        }
+        const total = days.reduce((s, d) => s + d.sum, 0);
+        const max = Math.max(100, ...days.map((d) => d.sum));
+        document.getElementById('week-total').textContent = `รวม ${fmtPrivate(total)}`;
+
+        const bars = days.map((d, i) => {
+          const x = 14 + i * 48;
+          const h = Math.max(4, Math.round((d.sum / max) * 96));
+          const y = 114 - h;
+          const fill = d.isToday ? 'var(--primary)' : 'var(--c2)';
+          const op = d.sum > 0 ? (d.isToday ? '1' : '0.65') : '0.2';
+          return `
+            <rect x="${x}" y="${y}" width="28" height="${h}" rx="7" fill="${fill}" opacity="${op}" />
+            <text x="${x + 14}" y="132" text-anchor="middle" font-size="11" fill="var(--muted)">${d.label}</text>
+            ${d.sum > 0 ? `<text x="${x + 14}" y="${y - 5}" text-anchor="middle" font-size="10" fill="var(--text)">${Math.round(d.sum)}</text>` : ''}
+          `;
+        }).join('');
+        document.getElementById('week-chart').innerHTML =
+          `<svg viewBox="0 0 350 142" width="100%" style="display:block;max-height:170px">${bars}</svg>`;
+      };
+
+      const computeAiContext = () => {
+        const monthTxs = state.transactions.filter((t) => (t.date || '').startsWith(selectedMonth));
+        const mInc = monthTxs.filter((t) => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const mExp = monthTxs.filter((t) => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const allInc = state.transactions.filter((t) => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const allExp = state.transactions.filter((t) => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const net = (Number(state.openingBalance) || 0) + allInc - allExp;
+        const reserved = state.reserved.filter((r) => !r.paid).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const avail = net - reserved;
+        const [y, m] = selectedMonth.split('-').map(Number);
+        const totalDays = new Date(y, m, 0).getDate();
+        const elapsed = selectedMonth === curMonth() ? Math.max(1, new Date().getDate()) : totalDays;
+        const left = selectedMonth === curMonth() ? Math.max(1, totalDays - new Date().getDate() + 1) : totalDays;
+        const burnPerDay = mExp / elapsed;
+        const forecastExp = burnPerDay * totalDays;
+        const forecastLeft = (Number(state.openingBalance) || 0) + mInc - forecastExp - reserved;
+        const map = {};
+        monthTxs.filter((t) => t.type === 'expense').forEach((t) => { map[t.cat] = (map[t.cat] || 0) + (Number(t.amount) || 0); });
+        const top = Object.entries(map).sort((a, b) => b[1] - a[1])[0] || null;
+        return { mInc, mExp, avail, reserved, left, burnPerDay, forecastExp, forecastLeft, top };
+      };
+
+      const showAiInsight = (mode = 'auto') => {
+        const box = document.getElementById('ai-insight');
+        const c = computeAiContext();
+        if (mode === 'daily') {
+          const perDay = c.avail > 0 ? Math.floor(c.avail / c.left) : 0;
+          box.innerHTML = c.avail > 0
+            ? `💡 วันนี้คุณใช้ได้ไม่เกิน <strong>${fmt(perDay)}/วัน</strong> (เหลือ ${c.left} วัน) โดยไม่กระทบเงินกันไว้/บิล <strong>${fmt(c.reserved)}</strong>`
+            : `⚠️ ตอนนี้เงินที่ใช้ได้จริงติดลบ/หมดแล้ว (${fmt(c.avail)}) ควรชะลอรายจ่ายที่ไม่จำเป็นก่อนครับ`;
+        } else if (mode === 'top') {
+          if (!c.top) box.innerHTML = 'ยังไม่มีรายจ่ายในเดือนนี้ ลองพิมพ์รายการด้านบนได้เลยครับ';
+          else {
+            const p = c.mExp > 0 ? Math.round((c.top[1] / c.mExp) * 100) : 0;
+            box.innerHTML = `📊 หมวดที่จ่ายเยอะสุดเดือนนี้คือ <strong>${esc(c.top[0])}</strong> รวม <strong>${fmt(c.top[1])}</strong> (${p}% ของรายจ่ายทั้งหมด)`;
+          }
+        } else if (mode === 'forecast') {
+          box.innerHTML = `🔮 จากอัตราเฉลี่ย <strong>${fmt(Math.round(c.burnPerDay))}/วัน</strong> คาดว่าสิ้นเดือนรายจ่ายรวมประมาณ <strong>${fmt(Math.round(c.forecastExp))}</strong><br/>เงินใช้ได้คาดการณ์สิ้นเดือน: <strong style="color:${c.forecastLeft < 0 ? 'var(--error)' : 'var(--success)'}">${c.forecastLeft < 0 ? '-' : ''}${fmt(Math.abs(Math.round(c.forecastLeft)))}</strong>`;
+        } else {
+          if (c.mExp === 0 && c.mInc === 0) {
+            box.innerHTML = '🤖 <strong>AI พร้อมช่วยคำนวณ:</strong> พิมพ์รายการแรกของคุณด้านบนได้เลย เช่น <em>"กินข้าว 70 เงินสด"</em>';
+          } else {
+            const perDay = c.avail > 0 ? Math.floor(c.avail / c.left) : 0;
+            const pace = c.burnPerDay > perDay && c.avail > 0
+              ? `⚠️ ช่วงนี้ใช้เร็วไปนิด (${fmt(Math.round(c.burnPerDay))}/วัน เทียบงบ ${fmt(perDay)}/วัน)`
+              : `✅ จังหวะการใช้เงินกำลังดี เฉลี่ย ${fmt(Math.round(c.burnPerDay))}/วัน`;
+            box.innerHTML = `${pace}<br/>คาดการณ์รายจ่ายสิ้นเดือนประมาณ <strong>${fmt(Math.round(c.forecastExp))}</strong>`;
+          }
+        }
+      };
+
+      const render = () => {
         updatePinUI();
         renderType();
         document.getElementById('month-picker').value = selectedMonth;
@@ -912,11 +1051,11 @@
         const daily = avail > 0 ? Math.floor(avail / days) : 0;
 
         const hero = document.getElementById('hero-available');
-        hero.textContent = (avail < 0 ? '-' : '') + fmt(Math.abs(avail), 2);
-        hero.style.color = avail < 0 ? 'var(--error)' : 'var(--text)';
-        document.getElementById('hero-formula').textContent = `สุทธิ ${fmt(net)} − กันไว้/บิล ${fmt(reserved)}`;
-        document.getElementById('hero-daily').textContent = fmt(daily);
-        document.getElementById('hero-days-left').textContent = selectedMonth === curMonth() ? `เหลือ ${days} วันในเดือนนี้` : `เฉลี่ย ${days} วัน`;
+        hero.textContent = hideBalance ? '฿•••,•••' : ((avail < 0 ? '-' : '') + fmt(Math.abs(avail), 2));
+        hero.style.color = !hideBalance && avail < 0 ? 'var(--error)' : 'var(--text)';
+        document.getElementById('hero-formula').textContent = `สุทธิ ${fmtPrivate(net)} − กันไว้/บิล ${fmtPrivate(reserved)}`;
+        document.getElementById('hero-daily').textContent = fmtPrivate(daily);
+        document.getElementById('hero-days-left').textContent = selectedMonth === curMonth() ? `เหลือ ${days} วัน` : `เฉลี่ย ${days} วัน`;
 
         const pct = mInc > 0 ? Math.round((mExp / mInc) * 100) : (mExp > 0 ? 100 : 0);
         const bar = document.getElementById('ratio-bar');
@@ -924,21 +1063,24 @@
         bar.style.background = pct > 90 ? 'var(--error)' : pct >= 70 ? 'var(--warning)' : 'var(--success)';
         document.getElementById('ratio-pct').textContent = `${pct}%`;
 
-        document.getElementById('kpi-income').textContent = fmt(mInc);
-        document.getElementById('kpi-expense').textContent = fmt(mExp);
-        document.getElementById('kpi-reserved').textContent = fmt(reserved);
+        const ring = document.getElementById('daily-ring');
+        const remainFrac = Math.max(0, Math.min(1, 1 - pct / 100));
+        ring.style.strokeDashoffset = (119.38 * (1 - remainFrac)).toFixed(2);
+        ring.style.stroke = pct > 90 ? 'var(--error)' : pct >= 70 ? 'var(--warning)' : 'var(--primary)';
 
-        // Wallets Grid (opening balance sits in บัญชีธนาคาร)
-        const walletGrid = document.getElementById('wallets-grid');
-        walletGrid.innerHTML = WALLETS.map((w) => {
+        document.getElementById('kpi-income').textContent = fmtPrivate(mInc);
+        document.getElementById('kpi-expense').textContent = fmtPrivate(mExp);
+        document.getElementById('kpi-reserved').textContent = fmtPrivate(reserved);
+
+        // Wallets
+        document.getElementById('wallets-grid').innerHTML = WALLETS.map((w) => {
           const wInc = state.transactions.filter((t) => (t.wallet || 'บัญชีธนาคาร') === w && t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
           const wExp = state.transactions.filter((t) => (t.wallet || 'บัญชีธนาคาร') === w && t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
           const bal = (w === 'บัญชีธนาคาร' ? (Number(state.openingBalance) || 0) : 0) + wInc - wExp;
-          const active = walletFilter === w;
           return `
-            <button type="button" class="wallet-card ${active ? 'active' : ''}" data-wallet="${esc(w)}">
+            <button type="button" class="wallet-card ${walletFilter === w ? 'active' : ''}" data-wallet="${esc(w)}">
               <div class="wallet-name">${esc(w)}</div>
-              <div class="wallet-bal ${bal < 0 ? 'text-error' : ''}">${bal < 0 ? '-' : ''}${fmt(Math.abs(bal))}</div>
+              <div class="wallet-bal ${!hideBalance && bal < 0 ? 'text-error' : ''}">${hideBalance ? '฿•••' : ((bal < 0 ? '-' : '') + fmt(Math.abs(bal)))}</div>
             </button>
           `;
         }).join('');
@@ -948,9 +1090,7 @@
         resEl.innerHTML = state.reserved.length ? state.reserved.map((r) => `
           <div class="list-item">
             <input type="checkbox" class="res-check" data-id="${esc(r.id)}" ${r.paid ? 'checked' : ''} />
-            <div class="item-main">
-              <div class="item-title ${r.paid ? 'done' : ''}">${esc(r.name)}</div>
-            </div>
+            <div class="item-main"><div class="item-title ${r.paid ? 'done' : ''}">${esc(r.name)}</div></div>
             <div class="item-amt ${r.paid ? 'done' : ''}">${fmt(r.amount)}</div>
             <button type="button" class="icon-btn del res-del" data-id="${esc(r.id)}" aria-label="ลบ">✕</button>
           </div>
@@ -958,9 +1098,7 @@
 
         // Donut Chart
         const map = {};
-        monthTxs.filter((t) => t.type === 'expense').forEach((t) => {
-          map[t.cat] = (map[t.cat] || 0) + (Number(t.amount) || 0);
-        });
+        monthTxs.filter((t) => t.type === 'expense').forEach((t) => { map[t.cat] = (map[t.cat] || 0) + (Number(t.amount) || 0); });
         const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
         const donut = document.getElementById('chart-donut');
         const legend = document.getElementById('chart-legend');
@@ -981,7 +1119,7 @@
             <svg viewBox="0 0 120 120" width="156" height="156" style="transform:rotate(-90deg)">${arcs}</svg>
             <div class="donut-center">
               <span class="label">รายจ่าย</span>
-              <span style="font-size:15px;font-weight:700;font-variant-numeric:tabular-nums">${fmt(mExp)}</span>
+              <span style="font-size:15px;font-weight:700;font-variant-numeric:tabular-nums">${fmtPrivate(mExp)}</span>
             </div>
           `;
           legend.innerHTML = entries.map(([cat, val], i) => {
@@ -992,16 +1130,15 @@
                   <span class="dot" style="background:${COLORS[i % COLORS.length]}"></span>
                   <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(cat)}</span>
                 </div>
-                <span style="font-variant-numeric:tabular-nums;white-space:nowrap"><strong>${fmt(val)}</strong> <span class="label">${p}%</span></span>
+                <span style="font-variant-numeric:tabular-nums;white-space:nowrap"><strong>${fmtPrivate(val)}</strong> <span class="label">${p}%</span></span>
               </div>
             `;
           }).join('');
         }
 
-        // Transactions List
+        // History
         document.getElementById('tx-list-title').textContent =
           walletFilter === 'ทั้งหมด' ? 'รายการเคลื่อนไหว' : `รายการ (${walletFilter})`;
-
         const q = txSearch.trim().toLowerCase();
         const filtered = monthTxs
           .filter((t) => txFilter === 'all' || t.type === txFilter)
@@ -1010,37 +1147,37 @@
           .slice()
           .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
-        const txEl = document.getElementById('tx-list');
-        txEl.innerHTML = filtered.length ? filtered.map((t) => `
+        document.getElementById('tx-list').innerHTML = filtered.length ? filtered.map((t) => `
           <div class="list-item">
             <div class="item-main">
               <div class="item-title">${esc(t.title)}</div>
               <div class="item-sub">${esc((t.date || '').slice(5))} · ${esc(t.cat)} · ${esc(t.wallet || 'บัญชีธนาคาร')}</div>
             </div>
             <div class="item-amt ${t.type === 'income' ? 'text-success' : ''}">
-              ${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}
+              ${t.type === 'income' ? '+' : '-'}${fmtPrivate(t.amount)}
             </div>
             <button type="button" class="icon-btn tx-edit" data-id="${esc(t.id)}" aria-label="แก้ไข">แก้</button>
             <button type="button" class="icon-btn del tx-del" data-id="${esc(t.id)}" aria-label="ลบ">ลบ</button>
           </div>
         `).join('') : `<div class="empty">ไม่พบรายการที่เลือก</div>`;
+
+        renderWeekChart();
+        showAiInsight('auto');
       };
 
       // Init
       fillWalletSelects();
       document.getElementById('tx-date').value = todayISO();
 
-      // Wallet filtering
       document.getElementById('wallets-grid').addEventListener('click', (e) => {
         const card = e.target.closest('.wallet-card');
         if (!card) return;
-        const w = card.dataset.wallet;
-        walletFilter = walletFilter === w ? 'ทั้งหมด' : w;
+        walletFilter = walletFilter === card.dataset.wallet ? 'ทั้งหมด' : card.dataset.wallet;
         render();
+        switchTab('history');
       });
       document.getElementById('btn-wallet-all').addEventListener('click', () => {
-        walletFilter = 'ทั้งหมด';
-        render();
+        walletFilter = 'ทั้งหมด'; render(); switchTab('history');
       });
 
       document.getElementById('month-picker').addEventListener('change', (e) => {
@@ -1053,7 +1190,7 @@
       document.getElementById('btn-type-expense').addEventListener('click', () => { txType = 'expense'; renderType(); });
       document.getElementById('btn-type-income').addEventListener('click', () => { txType = 'income'; renderType(); });
 
-      document.querySelectorAll('.quick-amt').forEach((btn) => {
+      document.querySelectorAll('.quick-amt[data-amt]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const inp = document.getElementById('tx-amount');
           inp.value = (Number(inp.value) || 0) + Number(btn.dataset.amt);
@@ -1079,6 +1216,44 @@
         toast(`บันทึก${txType === 'expense' ? 'รายจ่าย' : 'รายรับ'} ${fmt(amount)} แล้ว`);
       });
 
+      // AI Form
+      const aiPreview = document.getElementById('ai-preview');
+      let lastParsed = null;
+      document.getElementById('form-ai').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const parsed = parseThaiEntry(document.getElementById('ai-input').value);
+        if (!parsed) {
+          aiPreview.classList.remove('hidden');
+          aiPreview.innerHTML = '⚠️ หาตัวเลขไม่เจอ ลองใส่จำนวนเงินด้วยนะครับ เช่น <strong>"กาแฟ 65 เงินสด"</strong>';
+          lastParsed = null; return;
+        }
+        lastParsed = parsed;
+        aiPreview.classList.remove('hidden');
+        aiPreview.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div>
+              <strong>${parsed.type === 'income' ? 'รายรับ' : 'รายจ่าย'}:</strong> ${esc(parsed.title)}
+              <strong style="color:${parsed.type === 'income' ? 'var(--success)' : 'var(--text)'}">${parsed.type === 'income' ? '+' : '-'}${fmt(parsed.amount)}</strong>
+              <div class="label">${esc(parsed.cat)} · ${esc(parsed.wallet)} · วันนี้</div>
+            </div>
+            <button type="button" id="btn-ai-save" class="chip-btn" style="background:var(--primary);color:var(--primary-fg);border-color:var(--primary)">บันทึกเลย</button>
+          </div>
+        `;
+        document.getElementById('btn-ai-save').addEventListener('click', () => {
+          if (!lastParsed) return;
+          state.transactions.unshift({ id: uid(), ...lastParsed });
+          selectedMonth = lastParsed.date.slice(0, 7);
+          document.getElementById('ai-input').value = '';
+          aiPreview.classList.add('hidden');
+          save(); render();
+          toast(`AI บันทึก "${lastParsed.title}" ${fmt(lastParsed.amount)} แล้ว`);
+          lastParsed = null;
+        });
+      });
+      document.querySelectorAll('.ai-ask').forEach((btn) => {
+        btn.addEventListener('click', () => showAiInsight(btn.dataset.q));
+      });
+
       // Reserved
       document.getElementById('form-reserved').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1088,10 +1263,8 @@
         state.reserved.push({ id: uid(), name, amount, paid: false });
         document.getElementById('res-name').value = '';
         document.getElementById('res-amount').value = '';
-        save(); render();
-        toast(`เพิ่ม "${name}" แล้ว`);
+        save(); render(); toast(`เพิ่ม "${name}" แล้ว`);
       });
-
       document.getElementById('reserved-list').addEventListener('change', (e) => {
         if (!e.target.classList.contains('res-check')) return;
         const item = state.reserved.find((r) => r.id === e.target.dataset.id);
@@ -1106,30 +1279,26 @@
         }
         save(); render();
       });
-
       document.getElementById('reserved-list').addEventListener('click', (e) => {
         const del = e.target.closest('.res-del');
         if (!del) return;
         state.reserved = state.reserved.filter((r) => r.id !== del.dataset.id);
         save(); render();
       });
-
       document.getElementById('btn-reset-reserved').addEventListener('click', () => {
         state.reserved.forEach((r) => { r.paid = false; });
         save(); render(); toast('รีเซ็ตสถานะบิลแล้ว');
       });
 
-      // Search / Filter / Edit / Delete
+      // History Edit/Delete
       document.getElementById('tx-search').addEventListener('input', (e) => { txSearch = e.target.value; render(); });
       document.getElementById('tx-filter').addEventListener('change', (e) => { txFilter = e.target.value; render(); });
-
       const editModal = document.getElementById('edit-modal');
       document.getElementById('tx-list').addEventListener('click', (e) => {
         const del = e.target.closest('.tx-del');
         if (del) {
           state.transactions = state.transactions.filter((t) => t.id !== del.dataset.id);
-          save(); render(); toast('ลบรายการแล้ว');
-          return;
+          save(); render(); toast('ลบรายการแล้ว'); return;
         }
         const ed = e.target.closest('.tx-edit');
         if (ed) {
@@ -1140,21 +1309,17 @@
           document.getElementById('edit-amount').value = t.amount;
           document.getElementById('edit-date').value = t.date || todayISO();
           document.getElementById('edit-wallet').value = t.wallet || 'บัญชีธนาคาร';
-          editType = t.type;
-          renderEditType(t.cat);
+          editType = t.type; renderEditType(t.cat);
           editModal.classList.remove('hidden');
         }
       });
-
       document.getElementById('edit-type-expense').addEventListener('click', () => { editType = 'expense'; renderEditType(); });
       document.getElementById('edit-type-income').addEventListener('click', () => { editType = 'income'; renderEditType(); });
       document.getElementById('btn-close-edit').addEventListener('click', () => editModal.classList.add('hidden'));
       editModal.addEventListener('click', (e) => { if (e.target === editModal) editModal.classList.add('hidden'); });
-
       document.getElementById('form-edit').addEventListener('submit', (e) => {
         e.preventDefault();
-        const id = document.getElementById('edit-id').value;
-        const t = state.transactions.find((x) => x.id === id);
+        const t = state.transactions.find((x) => x.id === document.getElementById('edit-id').value);
         if (!t) return;
         t.type = editType;
         t.title = document.getElementById('edit-title').value.trim();
@@ -1166,231 +1331,48 @@
         save(); render(); toast('บันทึกการแก้ไขแล้ว');
       });
 
-      // Settings Modal
-      const settingsModal = document.getElementById('settings-modal');
-      document.getElementById('btn-settings').addEventListener('click', () => {
-        updatePinUI();
-        settingsModal.classList.remove('hidden');
-      });
-      document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
-      settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
-
+      // PIN & Backup
       document.getElementById('btn-lock-now').addEventListener('click', () => {
         unlocked = false; pinBuffer = ''; updatePinUI();
       });
-
       document.getElementById('btn-save-pin').addEventListener('click', () => {
         const val = document.getElementById('new-pin-input').value.trim();
-        if (!/^\d{4}$/.test(val)) {
-          toast('กรุณาใส่ตัวเลข 4 หลัก');
-          return;
-        }
-        state.pin = val;
-        unlocked = true;
+        if (!/^\d{4}$/.test(val)) { toast('กรุณาใส่ตัวเลข 4 หลัก'); return; }
+        state.pin = val; unlocked = true;
         document.getElementById('new-pin-input').value = '';
-        save(); updatePinUI();
-        toast('ตั้งรหัส PIN เรียบร้อยแล้ว');
+        save(); updatePinUI(); toast('ตั้งรหัส PIN เรียบร้อยแล้ว');
       });
-
       document.getElementById('btn-remove-pin').addEventListener('click', () => {
-        state.pin = '';
-        unlocked = true;
-        save(); updatePinUI();
-        toast('ปิดการใช้รหัส PIN แล้ว');
+        state.pin = ''; unlocked = true; save(); updatePinUI(); toast('ปิดรหัส PIN แล้ว');
       });
-
       document.getElementById('btn-export').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
-        a.download = `money-backup-${todayISO()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        toast('ดาวน์โหลดไฟล์สำรองแล้ว');
+        a.href = url; a.download = `money-backup-${todayISO()}.json`; a.click();
+        URL.revokeObjectURL(url); toast('ดาวน์โหลดไฟล์สำรองแล้ว');
       });
-
       document.getElementById('input-import').addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            const parsed = JSON.parse(reader.result);
-            state = { ...defaultState(), ...parsed };
-            save(); render(); settingsModal.classList.add('hidden');
-            toast('นำเข้าข้อมูลสำเร็จ');
+            state = { openingBalance: 0, pin: '', transactions: [], reserved: [], ...JSON.parse(reader.result) };
+            save(); render(); toast('นำเข้าข้อมูลสำเร็จ');
           } catch { toast('ไฟล์สำรองไม่ถูกต้อง'); }
         };
-        reader.readAsText(file);
-        e.target.value = '';
+        reader.readAsText(file); e.target.value = '';
       });
-
       document.getElementById('btn-start-fresh').addEventListener('click', () => {
         if (!confirm('ต้องการล้างข้อมูลทั้งหมดเพื่อเริ่มต้นที่ ฿0 ใช่ไหม?')) return;
-        state = emptyState();
-        walletFilter = 'ทั้งหมด';
-        save(); render(); settingsModal.classList.add('hidden');
-        toast('ล้างข้อมูลเรียบร้อย เริ่มต้นที่ ฿0');
+        state = { openingBalance: 0, pin: state.pin || '', transactions: [], reserved: [] };
+        walletFilter = 'ทั้งหมด'; save(); render(); toast('ล้างข้อมูลเรียบร้อย เริ่มต้นที่ ฿0');
       });
-
       document.getElementById('btn-load-demo').addEventListener('click', () => {
-        const keepPin = state.pin;
-        state = { ...defaultState(), pin: keepPin };
-        walletFilter = 'ทั้งหมด';
-        save(); render(); settingsModal.classList.add('hidden');
-        toast('โหลดข้อมูลตัวอย่างแล้ว');
+        state = { ...defaultState(), pin: state.pin || '' };
+        walletFilter = 'ทั้งหมด'; save(); render(); toast('โหลดข้อมูลตัวอย่างแล้ว');
       });
-
-      // === AI Smart Calculator & Insights (100% Offline, Local) ===
-      const parseThaiEntry = (text) => {
-        const raw = (text || '').trim();
-        if (!raw) return null;
-
-        // Extract amount (supports commas, decimals)
-        const numMatch = raw.match(/([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)/);
-        if (!numMatch) return null;
-        const amount = parseFloat(numMatch[1].replace(/,/g, ''));
-        if (!amount || amount <= 0) return null;
-
-        // Detect wallet
-        let wallet = 'บัญชีธนาคาร';
-        if (/เงินสด|สด|กระเป๋า/.test(raw)) wallet = 'เงินสด';
-        else if (/บัตร|เครดิต|credit/.test(raw)) wallet = 'บัตรเครดิต';
-        else if (/ธนาคาร|โอน|พร้อมเพย์|promptpay|กสิกร|ไทยพาณิชย์|กรุงไทย|scb|kbank/i.test(raw)) wallet = 'บัญชีธนาคาร';
-
-        // Detect income vs expense
-        const isIncome = /เงินเดือน|รายรับ|รายได้|รับเงิน|โบนัส|เงินคืน|ดอกเบี้ย|ขายของได้|ได้เงิน|เข้าบัญชี|ค่าจ้าง/.test(raw);
-        const type = isIncome ? 'income' : 'expense';
-
-        // Detect category
-        let cat = isIncome ? 'อื่น ๆ' : 'อาหาร & เครื่องดื่ม';
-        if (isIncome) {
-          if (/เงินเดือน|โบนัส|ค่าจ้าง/.test(raw)) cat = 'เงินเดือน';
-          else if (/ขาย|เสริม|ฟรีแลนซ์|งานนอก/.test(raw)) cat = 'รายได้เสริม';
-          else if (/คืน|ดอกเบี้ย|ปันผล/.test(raw)) cat = 'เงินคืน/ดอกเบี้ย';
-        } else {
-          if (/ไฟ|น้ำ|เน็ต|โทรศัพท์|มือถือ|ค่าเช่า|ส่วนกลาง|บิล/.test(raw)) cat = 'ค่าน้ำ/ไฟ/เน็ต';
-          else if (/น้ำมัน|รถ|ทางด่วน|bts|mrt|แกร็บ|grab|เดินทาง|จอดรถ|ค่าเดินทาง/.test(raw)) cat = 'เดินทาง';
-          else if (/ของใช้|ทิชชู่|สบู่|ซักผ้า|ล้างจาน|เซเว่น|7-11|บิ๊กซี|โลตัส|ซูเปอร์/.test(raw)) cat = 'ของใช้ในบ้าน';
-          else if (/เสื้อ|กางเกง|รองเท้า|ช้อป|shopee|lazada|ของขวัญ|เกม/.test(raw)) cat = 'ช้อปปิ้ง';
-          else if (/ยา|หมอ|โรงพยาบาล|คลินิก|สุขภาพ|ประกัน|ฟิตเนส/.test(raw)) cat = 'สุขภาพ & อื่น ๆ';
-          else if (/ข้าว|กาแฟ|ชา|น้ำ|ขนม|อาหาร|มื้อ|ก๋วยเตี๋ยว|บุฟเฟต์|กิน/.test(raw)) cat = 'อาหาร & เครื่องดื่ม';
-          else cat = 'ของใช้ในบ้าน';
-        }
-
-        // Clean title
-        let title = raw
-          .replace(numMatch[0], '')
-          .replace(/บาท|฿|เงินสด|บัตรเครดิต|บัตร|บัญชีธนาคาร|โอน|พร้อมเพย์/g, '')
-          .replace(/\s+/g, ' ')
-          .trim();
-        if (!title) title = cat;
-
-        return { type, title, amount, cat, wallet, date: todayISO() };
-      };
-
-      const computeAiContext = () => {
-        const monthTxs = state.transactions.filter((t) => (t.date || '').startsWith(selectedMonth));
-        const mInc = monthTxs.filter((t) => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-        const mExp = monthTxs.filter((t) => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-        const allInc = state.transactions.filter((t) => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-        const allExp = state.transactions.filter((t) => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-        const net = (Number(state.openingBalance) || 0) + allInc - allExp;
-        const reserved = state.reserved.filter((r) => !r.paid).reduce((s, r) => s + (Number(r.amount) || 0), 0);
-        const avail = net - reserved;
-        const [y, m] = selectedMonth.split('-').map(Number);
-        const totalDays = new Date(y, m, 0).getDate();
-        const elapsed = selectedMonth === curMonth() ? Math.max(1, new Date().getDate()) : totalDays;
-        const left = selectedMonth === curMonth() ? Math.max(1, totalDays - new Date().getDate() + 1) : totalDays;
-        const burnPerDay = mExp / elapsed;
-        const forecastExp = burnPerDay * totalDays;
-        const forecastLeft = (Number(state.openingBalance) || 0) + mInc - forecastExp - reserved;
-
-        const map = {};
-        monthTxs.filter((t) => t.type === 'expense').forEach((t) => {
-          map[t.cat] = (map[t.cat] || 0) + (Number(t.amount) || 0);
-        });
-        const top = Object.entries(map).sort((a, b) => b[1] - a[1])[0] || null;
-        return { mInc, mExp, avail, reserved, left, burnPerDay, forecastExp, forecastLeft, top };
-      };
-
-      const showAiInsight = (mode = 'auto') => {
-        const box = document.getElementById('ai-insight');
-        const c = computeAiContext();
-        if (mode === 'daily') {
-          const perDay = c.avail > 0 ? Math.floor(c.avail / c.left) : 0;
-          box.innerHTML = c.avail > 0
-            ? `💡 วันนี้คุณใช้ได้ไม่เกิน <strong>${fmt(perDay)}/วัน</strong> (เหลือ ${c.left} วัน) โดยไม่กระทบเงินกันไว้/บิล <strong>${fmt(c.reserved)}</strong>`
-            : `⚠️ ตอนนี้เงินที่ใช้ได้จริงติดลบ/หมดแล้ว (${fmt(c.avail)}) ควรชะลอรายจ่ายที่ไม่จำเป็นก่อนครับ`;
-        } else if (mode === 'top') {
-          if (!c.top) {
-            box.innerHTML = 'ยังไม่มีรายจ่ายในเดือนนี้ ลองพิมพ์รายการด้านบนได้เลยครับ';
-          } else {
-            const p = c.mExp > 0 ? Math.round((c.top[1] / c.mExp) * 100) : 0;
-            box.innerHTML = `📊 หมวดที่จ่ายเยอะสุดเดือนนี้คือ <strong>${esc(c.top[0])}</strong> รวม <strong>${fmt(c.top[1])}</strong> (${p}% ของรายจ่ายทั้งหมด)`;
-          }
-        } else if (mode === 'forecast') {
-          box.innerHTML = `🔮 จากอัตราการใช้เฉลี่ย <strong>${fmt(Math.round(c.burnPerDay))}/วัน</strong> คาดว่าสิ้นเดือนรายจ่ายรวมจะอยู่ที่ประมาณ <strong>${fmt(Math.round(c.forecastExp))}</strong><br/>เงินที่ใช้ได้สุทธิคาดการณ์สิ้นเดือน: <strong style="color:${c.forecastLeft < 0 ? 'var(--error)' : 'var(--success)'}">${c.forecastLeft < 0 ? '-' : ''}${fmt(Math.abs(Math.round(c.forecastLeft)))}</strong>`;
-        } else {
-          if (c.mExp === 0 && c.mInc === 0) {
-            box.innerHTML = '🤖 <strong>AI พร้อมช่วยคำนวณ:</strong> ลองพิมพ์รายการแรกของคุณด้านบน เช่น <em>"กินข้าว 70 เงินสด"</em> หรือ <em>"เงินเดือน 25000"</em>';
-          } else {
-            const perDay = c.avail > 0 ? Math.floor(c.avail / c.left) : 0;
-            const pace = c.burnPerDay > perDay && c.avail > 0
-              ? `⚠️ ช่วงนี้ใช้เร็วไปนิด (${fmt(Math.round(c.burnPerDay))}/วัน เทียบงบ ${fmt(perDay)}/วัน)`
-              : `✅ จังหวะการใช้เงินกำลังดี เฉลี่ย ${fmt(Math.round(c.burnPerDay))}/วัน`;
-            box.innerHTML = `${pace}<br/>คาดการณ์รายจ่ายสิ้นเดือนประมาณ <strong>${fmt(Math.round(c.forecastExp))}</strong>`;
-          }
-        }
-      };
-
-      const aiPreview = document.getElementById('ai-preview');
-      let lastParsed = null;
-
-      document.getElementById('form-ai').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const text = document.getElementById('ai-input').value;
-        const parsed = parseThaiEntry(text);
-        if (!parsed) {
-          aiPreview.classList.remove('hidden');
-          aiPreview.innerHTML = '⚠️ หาตัวเลขไม่เจอ ลองใส่จำนวนเงินด้วยนะครับ เช่น <strong>"กาแฟ 65 เงินสด"</strong>';
-          lastParsed = null;
-          return;
-        }
-        lastParsed = parsed;
-        aiPreview.classList.remove('hidden');
-        aiPreview.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-            <div>
-              <strong>${parsed.type === 'income' ? 'รายรับ' : 'รายจ่าย'}:</strong> ${esc(parsed.title)}
-              <strong style="color:${parsed.type === 'income' ? 'var(--success)' : 'var(--text)'}">${parsed.type === 'income' ? '+' : '-'}${fmt(parsed.amount)}</strong>
-              <div class="label">${esc(parsed.cat)} · ${esc(parsed.wallet)} · วันนี้</div>
-            </div>
-            <button type="button" id="btn-ai-save" class="chip-btn" style="background:var(--primary);color:var(--primary-fg);border-color:var(--primary);font-weight:600">บันทึกเลย</button>
-          </div>
-        `;
-        document.getElementById('btn-ai-save').addEventListener('click', () => {
-          if (!lastParsed) return;
-          state.transactions.unshift({ id: uid(), ...lastParsed });
-          selectedMonth = lastParsed.date.slice(0, 7);
-          document.getElementById('ai-input').value = '';
-          aiPreview.classList.add('hidden');
-          save(); render(); showAiInsight('auto');
-          toast(`AI บันทึก "${lastParsed.title}" ${fmt(lastParsed.amount)} แล้ว`);
-          lastParsed = null;
-        });
-      });
-
-      document.querySelectorAll('.ai-ask').forEach((btn) => {
-        btn.addEventListener('click', () => showAiInsight(btn.dataset.q));
-      });
-
-      const _origRender = render;
-      render = () => {
-        _origRender();
-        showAiInsight('auto');
-      };
 
       render();
     })();
