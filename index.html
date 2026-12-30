@@ -308,8 +308,8 @@
       left: 50%;
       bottom: calc(12px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
-      width: calc(100% - 28px);
-      max-width: 460px;
+      width: calc(100% - 20px);
+      max-width: 500px;
       background: var(--nav-bg);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
@@ -317,7 +317,7 @@
       border-radius: 24px;
       padding: 6px;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 4px;
       box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.35);
       z-index: 30;
@@ -607,6 +607,28 @@
         </section>
       </div>
 
+      <!-- TAB: SAVINGS -->
+      <div id="tab-savings" class="tab-view hidden">
+        <section class="card hero-card">
+          <div class="label">ยอดออมสะสมทั้งหมด</div>
+          <div id="sav-total" class="hero-amount" style="color:var(--success)">฿0</div>
+          <p id="sav-sub" class="hero-formula">จากเป้าหมายการออมทั้งหมด 0 เป้าหมาย</p>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>เป้าหมายการออม</h2>
+            <span class="label">กด + ออมเพิ่ม ได้ทันที</span>
+          </div>
+          <div id="sav-goals-list" style="display:flex;flex-direction:column;gap:12px"></div>
+          <form id="form-sav-goal" style="display:grid;grid-template-columns:1.5fr 1fr auto;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+            <input id="sav-goal-name" type="text" required placeholder="เช่น เงินสำรองฉุกเฉิน" class="input" style="height:40px;font-size:15px" />
+            <input id="sav-goal-target" type="number" inputmode="decimal" min="1" step="1" required placeholder="เป้า (฿)" class="input" style="height:40px;font-size:15px" />
+            <button type="submit" class="chip-btn" style="height:40px;background:var(--primary);color:var(--primary-fg);border-color:var(--primary)">+ เพิ่ม</button>
+          </form>
+        </section>
+      </div>
+
       <!-- TAB 3: HISTORY -->
       <div id="tab-history" class="tab-view hidden">
         <section class="card">
@@ -691,6 +713,10 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>
       <span>AI</span>
     </button>
+    <button type="button" class="nav-btn" data-tab="savings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>
+      <span>ออมเงิน</span>
+    </button>
     <button type="button" class="nav-btn" data-tab="history">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
       <span>รายการ</span>
@@ -747,7 +773,7 @@
     (() => {
       const STORAGE_KEY = 'baanrao_money_iphone_v1';
       const COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
-      const EXPENSE_CATS = ['อาหาร & เครื่องดื่ม', 'ของใช้ในบ้าน', 'ค่าน้ำ/ไฟ/เน็ต', 'เดินทาง', 'ช้อปปิ้ง', 'สุขภาพ & อื่น ๆ'];
+      const EXPENSE_CATS = ['อาหาร & เครื่องดื่ม', 'ของใช้ในบ้าน', 'ค่าน้ำ/ไฟ/เน็ต', 'เดินทาง', 'ช้อปปิ้ง', 'ออมเงิน', 'อื่น ๆ'];
       const INCOME_CATS = ['เงินเดือน', 'รายได้เสริม', 'เงินคืน/ดอกเบี้ย', 'อื่น ๆ'];
       const WALLETS = ['บัญชีธนาคาร', 'เงินสด', 'บัตรเครดิต'];
       const THAI_DAYS = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
@@ -782,15 +808,16 @@
       const loadState = () => {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return { openingBalance: 0, pin: '', transactions: [], reserved: [] };
+          if (!raw) return { openingBalance: 0, pin: '', transactions: [], reserved: [], savingsGoals: [] };
           const parsed = JSON.parse(raw);
           const txs = (parsed.transactions || []).map((t) => ({
             ...t,
-            wallet: t.wallet || 'บัญชีธนาคาร'
+            wallet: t.wallet || 'บัญชีธนาคาร',
+            cat: t.cat === 'สุขภาพ & อื่น ๆ' ? 'อื่น ๆ' : t.cat
           }));
-          return { openingBalance: 0, pin: '', transactions: [], reserved: [], ...parsed, transactions: txs };
+          return { openingBalance: 0, pin: '', transactions: [], reserved: [], savingsGoals: [], ...parsed, transactions: txs };
         } catch {
-          return { openingBalance: 0, pin: '', transactions: [], reserved: [] };
+          return { openingBalance: 0, pin: '', transactions: [], reserved: [], savingsGoals: [] };
         }
       };
 
@@ -837,12 +864,13 @@
 
       // Bottom Tab Switching
       const switchTab = (tab) => {
-        ['home', 'ai', 'history', 'settings'].forEach((t) => {
+        ['home', 'ai', 'savings', 'history', 'settings'].forEach((t) => {
           document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         });
         document.querySelectorAll('.nav-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.tab === tab);
         });
+        if (tab === 'savings' && typeof renderSavings === 'function') renderSavings();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
       document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -931,11 +959,12 @@
           else if (/ขาย|เสริม|ฟรีแลนซ์|งานนอก/.test(raw)) cat = 'รายได้เสริม';
           else if (/คืน|ดอกเบี้ย|ปันผล/.test(raw)) cat = 'เงินคืน/ดอกเบี้ย';
         } else {
-          if (/ไฟ|น้ำ|เน็ต|โทรศัพท์|มือถือ|ค่าเช่า|ส่วนกลาง|บิล/.test(raw)) cat = 'ค่าน้ำ/ไฟ/เน็ต';
+          if (/ออม|เก็บเงิน|ฝาก|ลงทุน/.test(raw)) cat = 'ออมเงิน';
+          else if (/ไฟ|น้ำ|เน็ต|โทรศัพท์|มือถือ|ค่าเช่า|ส่วนกลาง|บิล/.test(raw)) cat = 'ค่าน้ำ/ไฟ/เน็ต';
           else if (/น้ำมัน|รถ|ทางด่วน|bts|mrt|แกร็บ|grab|เดินทาง|จอดรถ/i.test(raw)) cat = 'เดินทาง';
           else if (/ของใช้|ทิชชู่|สบู่|ซักผ้า|ล้างจาน|เซเว่น|7-11|บิ๊กซี|โลตัส|ซูเปอร์/.test(raw)) cat = 'ของใช้ในบ้าน';
           else if (/เสื้อ|กางเกง|รองเท้า|ช้อป|shopee|lazada|ของขวัญ|เกม/i.test(raw)) cat = 'ช้อปปิ้ง';
-          else if (/ยา|หมอ|โรงพยาบาล|คลินิก|สุขภาพ|ประกัน|ฟิตเนส/.test(raw)) cat = 'สุขภาพ & อื่น ๆ';
+          else if (/ยา|หมอ|โรงพยาบาล|คลินิก|สุขภาพ|ประกัน|ฟิตเนส/.test(raw)) cat = 'อื่น ๆ';
           else if (/ข้าว|กาแฟ|ชา|น้ำ|ขนม|อาหาร|มื้อ|ก๋วยเตี๋ยว|บุฟเฟต์|กิน/.test(raw)) cat = 'อาหาร & เครื่องดื่ม';
           else cat = 'ของใช้ในบ้าน';
         }
@@ -1252,6 +1281,85 @@
       });
       document.querySelectorAll('.ai-ask').forEach((btn) => {
         btn.addEventListener('click', () => showAiInsight(btn.dataset.q));
+      });
+
+      // Savings Goals
+      const renderSavings = () => {
+        if (!Array.isArray(state.savingsGoals)) state.savingsGoals = [];
+        const goalsTotal = state.savingsGoals.reduce((s, g) => s + (Number(g.saved) || 0), 0);
+        const catTotal = state.transactions
+          .filter((t) => t.type === 'expense' && t.cat === 'ออมเงิน')
+          .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const grand = Math.max(goalsTotal, catTotal);
+        document.getElementById('sav-total').textContent = fmtPrivate(grand);
+        document.getElementById('sav-sub').textContent =
+          `เป้าหมายทั้งหมด ${state.savingsGoals.length} เป้า · หมวดออมเงิน ${fmtPrivate(catTotal)}`;
+
+        const el = document.getElementById('sav-goals-list');
+        if (!state.savingsGoals.length) {
+          el.innerHTML = `<div class="empty">ยังไม่มีเป้าหมายการออม ลองเพิ่มด้านล่างได้เลยครับ</div>`;
+          return;
+        }
+        el.innerHTML = state.savingsGoals.map((g) => {
+          const saved = Number(g.saved) || 0;
+          const target = Math.max(1, Number(g.target) || 1);
+          const pct = Math.min(100, Math.round((saved / target) * 100));
+          return `
+            <div style="background:var(--content);border:1px solid var(--border);border-radius:14px;padding:12px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+                <strong style="font-size:14px">${esc(g.name)}</strong>
+                <div style="display:flex;align-items:center;gap:4px">
+                  <button type="button" class="chip-btn sav-add" data-id="${esc(g.id)}" style="height:28px;padding:0 10px;font-size:11px">+ ออมเพิ่ม</button>
+                  <button type="button" class="icon-btn del sav-del" data-id="${esc(g.id)}" aria-label="ลบ">✕</button>
+                </div>
+              </div>
+              <div class="bar-track" style="height:8px;margin-bottom:6px">
+                <div class="bar-fill" style="width:${pct}%;background:var(--success)"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums">
+                <span>${fmtPrivate(saved)} / ${fmtPrivate(target)}</span>
+                <span>${pct}%</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      document.getElementById('form-sav-goal').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('sav-goal-name').value.trim();
+        const target = Number(document.getElementById('sav-goal-target').value);
+        if (!name || !target || target <= 0) return;
+        if (!Array.isArray(state.savingsGoals)) state.savingsGoals = [];
+        state.savingsGoals.push({ id: uid(), name, target, saved: 0 });
+        document.getElementById('sav-goal-name').value = '';
+        document.getElementById('sav-goal-target').value = '';
+        save(); renderSavings();
+        toast(`เพิ่มเป้าหมาย "${name}" แล้ว`);
+      });
+
+      document.getElementById('sav-goals-list').addEventListener('click', (e) => {
+        const addBtn = e.target.closest('.sav-add');
+        if (addBtn) {
+          const g = state.savingsGoals.find((x) => x.id === addBtn.dataset.id);
+          if (!g) return;
+          const val = Number(prompt(`ออมเพิ่มเข้า "${g.name}" กี่บาท?`, '500'));
+          if (!val || val <= 0) return;
+          g.saved = (Number(g.saved) || 0) + val;
+          state.transactions.unshift({
+            id: uid(), type: 'expense', title: `ออมเงิน: ${g.name}`,
+            amount: val, cat: 'ออมเงิน', wallet: 'บัญชีธนาคาร', date: todayISO()
+          });
+          save(); render(); renderSavings();
+          toast(`ออมเพิ่ม ${fmt(val)} เรียบร้อยแล้ว`);
+          return;
+        }
+        const delBtn = e.target.closest('.sav-del');
+        if (delBtn) {
+          state.savingsGoals = state.savingsGoals.filter((x) => x.id !== delBtn.dataset.id);
+          save(); renderSavings();
+          toast('ลบเป้าหมายแล้ว');
+        }
       });
 
       // Reserved
