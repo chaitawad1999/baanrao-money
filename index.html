@@ -469,8 +469,8 @@
           </svg>
         </div>
         <div>
-          <h1>กระเป๋าเงินบ้านเรา</h1>
-          <p>ออฟไลน์ 100% · บันทึกในเครื่อง</p>
+          <h1>กระเป๋าเงินของฉัน</h1>
+          <p>ส่วนตัว · บันทึกในเครื่องนี้เท่านั้น</p>
         </div>
       </div>
       <div class="header-actions">
@@ -533,6 +533,27 @@
           <button id="btn-wallet-all" type="button" class="btn-link">ดูทั้งหมด</button>
         </div>
         <div id="wallets-grid" class="wallets-grid"></div>
+      </section>
+
+      <!-- AI Smart Calculator & Forecast -->
+      <section class="card" id="ai-card">
+        <div class="card-head" style="margin-bottom:8px">
+          <div>
+            <h2>AI คำนวณ & วิเคราะห์เงินของฉัน</h2>
+            <div class="label">พิมพ์ภาษาพูดได้เลย เช่น "กินกาแฟ 65 เงินสด" หรือ "เงินเดือน 28000"</div>
+          </div>
+        </div>
+        <form id="form-ai" style="display:flex;gap:8px;margin-bottom:10px">
+          <input id="ai-input" type="text" placeholder="เช่น ข้าวมันไก่ 60 เงินสด, ค่าน้ำ 240" class="input" style="flex:1;height:42px" />
+          <button type="submit" class="btn-primary" style="width:auto;height:42px;padding:0 16px;white-space:nowrap">คำนวณ</button>
+        </form>
+        <div id="ai-preview" class="hidden" style="background:var(--content);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px"></div>
+        <div id="ai-insight" style="background:var(--content);border-radius:12px;padding:12px;font-size:13px;line-height:1.55"></div>
+        <div class="quick-row" style="margin-top:8px">
+          <button type="button" class="quick-amt ai-ask" data-q="daily">วันนี้ใช้ได้เท่าไหร่?</button>
+          <button type="button" class="quick-amt ai-ask" data-q="top">หมวดไหนจ่ายเยอะสุด?</button>
+          <button type="button" class="quick-amt ai-ask" data-q="forecast">สิ้นเดือนเหลือเท่าไหร่?</button>
+        </div>
       </section>
 
       <!-- Quick Add -->
@@ -760,15 +781,15 @@
       const loadState = () => {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultState();
+          if (!raw) return { openingBalance: 0, pin: '', transactions: [], reserved: [] };
           const parsed = JSON.parse(raw);
           const txs = (parsed.transactions || []).map((t) => ({
             ...t,
             wallet: t.wallet || 'บัญชีธนาคาร'
           }));
-          return { ...defaultState(), ...parsed, transactions: txs };
+          return { openingBalance: 0, pin: '', transactions: [], reserved: [], ...parsed, transactions: txs };
         } catch {
-          return defaultState();
+          return { openingBalance: 0, pin: '', transactions: [], reserved: [] };
         }
       };
 
@@ -872,7 +893,7 @@
         if (keepCat && cats.includes(keepCat)) sel.value = keepCat;
       };
 
-      const render = () => {
+      let render = () => {
         updatePinUI();
         renderType();
         document.getElementById('month-picker').value = selectedMonth;
@@ -1220,6 +1241,156 @@
         save(); render(); settingsModal.classList.add('hidden');
         toast('โหลดข้อมูลตัวอย่างแล้ว');
       });
+
+      // === AI Smart Calculator & Insights (100% Offline, Local) ===
+      const parseThaiEntry = (text) => {
+        const raw = (text || '').trim();
+        if (!raw) return null;
+
+        // Extract amount (supports commas, decimals)
+        const numMatch = raw.match(/([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)/);
+        if (!numMatch) return null;
+        const amount = parseFloat(numMatch[1].replace(/,/g, ''));
+        if (!amount || amount <= 0) return null;
+
+        // Detect wallet
+        let wallet = 'บัญชีธนาคาร';
+        if (/เงินสด|สด|กระเป๋า/.test(raw)) wallet = 'เงินสด';
+        else if (/บัตร|เครดิต|credit/.test(raw)) wallet = 'บัตรเครดิต';
+        else if (/ธนาคาร|โอน|พร้อมเพย์|promptpay|กสิกร|ไทยพาณิชย์|กรุงไทย|scb|kbank/i.test(raw)) wallet = 'บัญชีธนาคาร';
+
+        // Detect income vs expense
+        const isIncome = /เงินเดือน|รายรับ|รายได้|รับเงิน|โบนัส|เงินคืน|ดอกเบี้ย|ขายของได้|ได้เงิน|เข้าบัญชี|ค่าจ้าง/.test(raw);
+        const type = isIncome ? 'income' : 'expense';
+
+        // Detect category
+        let cat = isIncome ? 'อื่น ๆ' : 'อาหาร & เครื่องดื่ม';
+        if (isIncome) {
+          if (/เงินเดือน|โบนัส|ค่าจ้าง/.test(raw)) cat = 'เงินเดือน';
+          else if (/ขาย|เสริม|ฟรีแลนซ์|งานนอก/.test(raw)) cat = 'รายได้เสริม';
+          else if (/คืน|ดอกเบี้ย|ปันผล/.test(raw)) cat = 'เงินคืน/ดอกเบี้ย';
+        } else {
+          if (/ไฟ|น้ำ|เน็ต|โทรศัพท์|มือถือ|ค่าเช่า|ส่วนกลาง|บิล/.test(raw)) cat = 'ค่าน้ำ/ไฟ/เน็ต';
+          else if (/น้ำมัน|รถ|ทางด่วน|bts|mrt|แกร็บ|grab|เดินทาง|จอดรถ|ค่าเดินทาง/.test(raw)) cat = 'เดินทาง';
+          else if (/ของใช้|ทิชชู่|สบู่|ซักผ้า|ล้างจาน|เซเว่น|7-11|บิ๊กซี|โลตัส|ซูเปอร์/.test(raw)) cat = 'ของใช้ในบ้าน';
+          else if (/เสื้อ|กางเกง|รองเท้า|ช้อป|shopee|lazada|ของขวัญ|เกม/.test(raw)) cat = 'ช้อปปิ้ง';
+          else if (/ยา|หมอ|โรงพยาบาล|คลินิก|สุขภาพ|ประกัน|ฟิตเนส/.test(raw)) cat = 'สุขภาพ & อื่น ๆ';
+          else if (/ข้าว|กาแฟ|ชา|น้ำ|ขนม|อาหาร|มื้อ|ก๋วยเตี๋ยว|บุฟเฟต์|กิน/.test(raw)) cat = 'อาหาร & เครื่องดื่ม';
+          else cat = 'ของใช้ในบ้าน';
+        }
+
+        // Clean title
+        let title = raw
+          .replace(numMatch[0], '')
+          .replace(/บาท|฿|เงินสด|บัตรเครดิต|บัตร|บัญชีธนาคาร|โอน|พร้อมเพย์/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!title) title = cat;
+
+        return { type, title, amount, cat, wallet, date: todayISO() };
+      };
+
+      const computeAiContext = () => {
+        const monthTxs = state.transactions.filter((t) => (t.date || '').startsWith(selectedMonth));
+        const mInc = monthTxs.filter((t) => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const mExp = monthTxs.filter((t) => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const allInc = state.transactions.filter((t) => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const allExp = state.transactions.filter((t) => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const net = (Number(state.openingBalance) || 0) + allInc - allExp;
+        const reserved = state.reserved.filter((r) => !r.paid).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const avail = net - reserved;
+        const [y, m] = selectedMonth.split('-').map(Number);
+        const totalDays = new Date(y, m, 0).getDate();
+        const elapsed = selectedMonth === curMonth() ? Math.max(1, new Date().getDate()) : totalDays;
+        const left = selectedMonth === curMonth() ? Math.max(1, totalDays - new Date().getDate() + 1) : totalDays;
+        const burnPerDay = mExp / elapsed;
+        const forecastExp = burnPerDay * totalDays;
+        const forecastLeft = (Number(state.openingBalance) || 0) + mInc - forecastExp - reserved;
+
+        const map = {};
+        monthTxs.filter((t) => t.type === 'expense').forEach((t) => {
+          map[t.cat] = (map[t.cat] || 0) + (Number(t.amount) || 0);
+        });
+        const top = Object.entries(map).sort((a, b) => b[1] - a[1])[0] || null;
+        return { mInc, mExp, avail, reserved, left, burnPerDay, forecastExp, forecastLeft, top };
+      };
+
+      const showAiInsight = (mode = 'auto') => {
+        const box = document.getElementById('ai-insight');
+        const c = computeAiContext();
+        if (mode === 'daily') {
+          const perDay = c.avail > 0 ? Math.floor(c.avail / c.left) : 0;
+          box.innerHTML = c.avail > 0
+            ? `💡 วันนี้คุณใช้ได้ไม่เกิน <strong>${fmt(perDay)}/วัน</strong> (เหลือ ${c.left} วัน) โดยไม่กระทบเงินกันไว้/บิล <strong>${fmt(c.reserved)}</strong>`
+            : `⚠️ ตอนนี้เงินที่ใช้ได้จริงติดลบ/หมดแล้ว (${fmt(c.avail)}) ควรชะลอรายจ่ายที่ไม่จำเป็นก่อนครับ`;
+        } else if (mode === 'top') {
+          if (!c.top) {
+            box.innerHTML = 'ยังไม่มีรายจ่ายในเดือนนี้ ลองพิมพ์รายการด้านบนได้เลยครับ';
+          } else {
+            const p = c.mExp > 0 ? Math.round((c.top[1] / c.mExp) * 100) : 0;
+            box.innerHTML = `📊 หมวดที่จ่ายเยอะสุดเดือนนี้คือ <strong>${esc(c.top[0])}</strong> รวม <strong>${fmt(c.top[1])}</strong> (${p}% ของรายจ่ายทั้งหมด)`;
+          }
+        } else if (mode === 'forecast') {
+          box.innerHTML = `🔮 จากอัตราการใช้เฉลี่ย <strong>${fmt(Math.round(c.burnPerDay))}/วัน</strong> คาดว่าสิ้นเดือนรายจ่ายรวมจะอยู่ที่ประมาณ <strong>${fmt(Math.round(c.forecastExp))}</strong><br/>เงินที่ใช้ได้สุทธิคาดการณ์สิ้นเดือน: <strong style="color:${c.forecastLeft < 0 ? 'var(--error)' : 'var(--success)'}">${c.forecastLeft < 0 ? '-' : ''}${fmt(Math.abs(Math.round(c.forecastLeft)))}</strong>`;
+        } else {
+          if (c.mExp === 0 && c.mInc === 0) {
+            box.innerHTML = '🤖 <strong>AI พร้อมช่วยคำนวณ:</strong> ลองพิมพ์รายการแรกของคุณด้านบน เช่น <em>"กินข้าว 70 เงินสด"</em> หรือ <em>"เงินเดือน 25000"</em>';
+          } else {
+            const perDay = c.avail > 0 ? Math.floor(c.avail / c.left) : 0;
+            const pace = c.burnPerDay > perDay && c.avail > 0
+              ? `⚠️ ช่วงนี้ใช้เร็วไปนิด (${fmt(Math.round(c.burnPerDay))}/วัน เทียบงบ ${fmt(perDay)}/วัน)`
+              : `✅ จังหวะการใช้เงินกำลังดี เฉลี่ย ${fmt(Math.round(c.burnPerDay))}/วัน`;
+            box.innerHTML = `${pace}<br/>คาดการณ์รายจ่ายสิ้นเดือนประมาณ <strong>${fmt(Math.round(c.forecastExp))}</strong>`;
+          }
+        }
+      };
+
+      const aiPreview = document.getElementById('ai-preview');
+      let lastParsed = null;
+
+      document.getElementById('form-ai').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = document.getElementById('ai-input').value;
+        const parsed = parseThaiEntry(text);
+        if (!parsed) {
+          aiPreview.classList.remove('hidden');
+          aiPreview.innerHTML = '⚠️ หาตัวเลขไม่เจอ ลองใส่จำนวนเงินด้วยนะครับ เช่น <strong>"กาแฟ 65 เงินสด"</strong>';
+          lastParsed = null;
+          return;
+        }
+        lastParsed = parsed;
+        aiPreview.classList.remove('hidden');
+        aiPreview.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div>
+              <strong>${parsed.type === 'income' ? 'รายรับ' : 'รายจ่าย'}:</strong> ${esc(parsed.title)}
+              <strong style="color:${parsed.type === 'income' ? 'var(--success)' : 'var(--text)'}">${parsed.type === 'income' ? '+' : '-'}${fmt(parsed.amount)}</strong>
+              <div class="label">${esc(parsed.cat)} · ${esc(parsed.wallet)} · วันนี้</div>
+            </div>
+            <button type="button" id="btn-ai-save" class="chip-btn" style="background:var(--primary);color:var(--primary-fg);border-color:var(--primary);font-weight:600">บันทึกเลย</button>
+          </div>
+        `;
+        document.getElementById('btn-ai-save').addEventListener('click', () => {
+          if (!lastParsed) return;
+          state.transactions.unshift({ id: uid(), ...lastParsed });
+          selectedMonth = lastParsed.date.slice(0, 7);
+          document.getElementById('ai-input').value = '';
+          aiPreview.classList.add('hidden');
+          save(); render(); showAiInsight('auto');
+          toast(`AI บันทึก "${lastParsed.title}" ${fmt(lastParsed.amount)} แล้ว`);
+          lastParsed = null;
+        });
+      });
+
+      document.querySelectorAll('.ai-ask').forEach((btn) => {
+        btn.addEventListener('click', () => showAiInsight(btn.dataset.q));
+      });
+
+      const _origRender = render;
+      render = () => {
+        _origRender();
+        showAiInsight('auto');
+      };
 
       render();
     })();
